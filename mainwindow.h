@@ -77,6 +77,7 @@ private:
     QString m_fileName;
     LayersList* m_layersList;
     QString m_filePath;
+    bool m_modified; // changed since the last save, open or new
     QComboBox m_toolbox;
     QDockWidget m_dock;
     //Ui::MainWindow* ui;
@@ -88,10 +89,14 @@ private:
     void closeEvent(QCloseEvent*) override;
     void setToolBox();
     void setStatusBar();
+    void setColorPalette();
     void setDock();
-    bool saveExistingFile();
-    bool saveNewFile();
-    int confirmSaveAction();
+    void updateImageSize();
+    // Both return false if nothing was written (failed or cancelled)
+    bool saveImage();
+    bool saveImageTo(const QString& path);
+    // Offers to save a changed picture. Returns false if the caller must stop.
+    bool confirmDiscard();
     uint32_t maxMessageSize();
 
     ChatId chatId;

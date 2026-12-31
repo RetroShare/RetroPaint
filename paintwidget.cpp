@@ -22,7 +22,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include <QMouseEvent>
 #include <memory>
 
-PaintWidget::PaintWidget(QWidget *parent) : QWidget(parent), m_selectedLayer(0)
+PaintWidget::PaintWidget(QWidget *parent) : QWidget(parent), m_selectedLayer(0), m_layerCounter(1)
 {
     QCursor cursor;
     cursor.setShape(Qt::CrossCursor);
@@ -93,10 +93,97 @@ void PaintWidget::rezoom(int zoom)
 
 void PaintWidget::setLayerVisible(int index, bool visible)
 {
-    if (index < 0 || index > m_layers.size()) {
+    if (!validLayer(index) || m_layers[index].visible() == visible) {
         return;
     }
     m_layers[index].setVisible(visible);
+    update();
+    emit layersChanged();
+    emit contentChanged();
+}
+
+bool PaintWidget::validLayer(int index) const
+{
+    return index >= 0 && index < m_layers.size();
+}
+
+int PaintWidget::layerCount() const
+{
+    return m_layers.size();
+}
+
+QString PaintWidget::layerName(int index) const
+{
+    return validLayer(index) ? m_layers[index].name() : QString();
+}
+
+bool PaintWidget::layerVisible(int index) const
+{
+    return validLayer(index) && m_layers[index].visible();
+}
+
+int PaintWidget::selectedLayer() const
+{
+    return m_selectedLayer;
+}
+
+void PaintWidget::selectLayer(int index)
+{
+    if (!validLayer(index) || index == m_selectedLayer) {
+        return;
+    }
+    m_selectedLayer = index;
+    emit layersChanged();
+}
+
+void PaintWidget::insertLayer(int index, const Layer& layer)
+{
+    m_layers.insert(index, layer);
+    m_selectedLayer = index;
+    update();
+    emit layersChanged();
+    emit contentChanged();
+}
+
+void PaintWidget::newLayer()
+{
+    if (m_layers.size() == 0) {
+        return;
+    }
+    QImage image(imageSize(), QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    insertLayer(m_selectedLayer + 1, Layer(image, tr("Layer %1").arg(++m_layerCounter)));
+}
+
+void PaintWidget::duplicateLayer(int index)
+{
+    if (!validLayer(index)) {
+        return;
+    }
+    Layer copy = m_layers[index];
+    copy.setName(tr("%1 copy").arg(copy.name()));
+    insertLayer(index + 1, copy);
+}
+
+void PaintWidget::deleteLayer(int index)
+{
+    // the picture always keeps at least one layer
+    if (!validLayer(index) || m_layers.size() == 1) {
+        return;
+    }
+    m_layers.remove(index);
+    if (m_selectedLayer > index || m_selectedLayer == m_layers.size()) {
+        m_selectedLayer--;
+    }
+    update();
+    emit layersChanged();
+    emit contentChanged();
+}
+
+QSize PaintWidget::imageSize() const
+{
+    // not size(): the widget is scaled by the zoom
+    return m_layers.isEmpty() ? QSize() : m_layers[0].imageSize();
 }
 
 void PaintWidget::rotate(int degree)
@@ -139,42 +226,42 @@ QImage PaintWidget::renderImage()
     if (m_layers.size() == 0) {
         return QImage();
     }
-    auto pixmap = QPixmap(size());
-    pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
+    QImage result(imageSize(), QImage::Format_ARGB32_Premultiplied);
+    result.fill(Qt::transparent);
+    QPainter painter(&result);
     for (int i = 0; i < m_layers.size(); i++) {
         if (m_layers[i].visible()) {
             auto image = m_layers[i].image();
             painter.drawImage(QPoint(0, 0), *image);
         }
     }
-    return pixmap.toImage();
+    painter.end();
+    return result;
 }
 
 void PaintWidget::setSingleLayer(const QImage& image)
 {
     m_layers.clear();
-    m_layers.append(Layer(image));
+    m_layers.append(Layer(image, tr("Background")));
     m_selectedLayer = 0;
+    m_layerCounter = 1;
     resize(image.size());
     setToolLayer(image.size());
     repaint();
+    emit layersChanged();
 }
 
 void PaintWidget::addLayer(const QImage & image, const QString & name)
 {
-    if (m_layers.size() != 0) {
-        auto currentSize = m_layers[0].image()->size();
-        if(image.size() != currentSize) {
-            /// TODO: Add pasted layer to selection when selection is implemented
-            QPixmap pixmap(currentSize);
-            pixmap.fill(Qt::transparent);
-            QPainter painter(&pixmap);
-            painter.drawImage(QPoint(0,0), image);
-            m_layers.append(Layer(pixmap.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied), name));
-        } else {
-            m_layers.append(Layer(image,name));
-        }
+    if (m_layers.size() == 0) {
+        return;
     }
-    m_selectedLayer = m_layers.size() - 1;
+    /// TODO: Add pasted layer to selection when selection is implemented
+    // Same size as the other layers, and always with alpha for the eraser
+    QImage layerImage(imageSize(), QImage::Format_ARGB32_Premultiplied);
+    layerImage.fill(Qt::transparent);
+    QPainter painter(&layerImage);
+    painter.drawImage(QPoint(0, 0), image);
+    painter.end();
+    insertLayer(m_layers.size(), Layer(layerImage, name));
 }

@@ -44,6 +44,7 @@ PaintArea::PaintArea(QWidget* parent) : QScrollArea(parent), m_paintWidget(new P
     connect(m_paintWidget, &PaintWidget::mouseMove, this, &PaintArea::mouseMove);
     connect(m_paintWidget, &PaintWidget::mouseRelease, this, &PaintArea::mouseRelease);
     connect(m_paintWidget, &PaintWidget::mousePress, this, &PaintArea::mousePress);
+    connect(m_paintWidget, &PaintWidget::contentChanged, this, &PaintArea::contentChanged);
 }
 
 void PaintArea::setPenColor(const QColor& color)
@@ -71,12 +72,18 @@ bool PaintArea::loadImage(const QString& path)
     image = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
     m_paintWidget->setSingleLayer(image);
     m_paintWidget->rezoom(m_zoom); // keep widget size in sync with the zoom used by adjustedPos()
+    emit contentChanged();
     return true;
 }
 
 QSize PaintArea::imageSize() const
 {
-    return m_paintWidget->size();
+    return m_paintWidget->imageSize();
+}
+
+PaintWidget* PaintArea::paintWidget() const
+{
+    return m_paintWidget;
 }
 
 void PaintArea::setBlankLayer(int width, int height, QColor fill)
@@ -86,6 +93,7 @@ void PaintArea::setBlankLayer(int width, int height, QColor fill)
     QImage image = pixmap.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
     m_paintWidget->setSingleLayer(image);
     m_paintWidget->rezoom(m_zoom); // keep widget size in sync with the zoom used by adjustedPos()
+    emit contentChanged();
 }
 
 void PaintArea::mouseMove(const QPoint& pos, QImage* layer)
@@ -111,6 +119,9 @@ void PaintArea::mousePress(const QPoint& pos, QImage* layer)
 
 void PaintArea::mouseRelease(const QPoint& pos, QImage* layer)
 {
+    // no matching press, e.g. the selected layer is hidden
+    if (!m_collectMouseMove)
+        return;
     m_collectMouseMove = false;
     std::shared_ptr<PaintEvent> event (fillPaintEvent(adjustedPos(pos),layer));
     m_tools[m_selectedTool]->onMouseRelease(event.get());
@@ -210,7 +221,7 @@ bool PaintArea::pasteImage()
     if (image.isNull()) {
         return false;
     }
-    m_paintWidget->addLayer(image, QStringLiteral("Pasted"));
+    m_paintWidget->addLayer(image, tr("Pasted"));
     return true;
 }
 

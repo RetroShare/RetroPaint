@@ -19,6 +19,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 #include <QWidget>
 
+class PaintWidget;
+
 namespace Ui {
 class LayersList;
 }
@@ -31,8 +33,23 @@ public:
     explicit LayersList(QWidget *parent = 0);
     ~LayersList();
 
+    // The panel shows and edits the layers of this widget
+    void setPaintWidget(PaintWidget* paintWidget);
+
+private slots:
+    void updateList();
+    void on_layersListWidget_currentRowChanged(int row);
+    void on_visibilityButton_clicked(bool checked);
+    void on_newLayerButton_clicked();
+    void on_deleteLayerButton_clicked();
+    void on_duplicateLayerButton_clicked();
+
 private:
+    // The list shows the top layer first, the layer index starts at the bottom
+    int rowToLayer(int row) const;
+
     Ui::LayersList *ui;
+    PaintWidget* m_paintWidget;
 };
 
 #endif // LAYERSLIST_H

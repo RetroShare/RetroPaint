@@ -51,6 +51,11 @@ QImage* Layer::image()
     return &m_image;
 }
 
+QSize Layer::imageSize() const
+{
+    return m_image.size();
+}
+
 void Layer::setImage(const QImage &image)
 {
     m_image = image;

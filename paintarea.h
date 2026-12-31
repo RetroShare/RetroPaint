@@ -87,6 +87,8 @@ public:
 
     QSize imageSize() const;
 
+    PaintWidget* paintWidget() const;
+
     QPixmap* toolLayer();
 
     void setSelectedTool(int i);

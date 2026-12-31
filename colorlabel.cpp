@@ -16,6 +16,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 #include <QPalette>
 #include <QMouseEvent>
+#include <QPainter>
 #include "colorlabel.h"
 
 QColor ColorLabel::color() const
@@ -51,6 +52,18 @@ void ColorLabel::mouseReleaseEvent(QMouseEvent* ev)
 {
     if (ev->button() == Qt::LeftButton && m_clickable) {
         openColorSelectionDialog();
+    }
+}
+
+void ColorLabel::paintEvent(QPaintEvent* ev)
+{
+    QLabel::paintEvent(ev);
+    if (m_color.alpha() == 0) {
+        // fully transparent, would look like a normal color otherwise
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(QPen(Qt::red, 2));
+        painter.drawLine(rect().bottomLeft() + QPoint(3, -3), rect().topRight() + QPoint(-3, 3));
     }
 }
 

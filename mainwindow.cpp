@@ -38,12 +38,20 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 static const QString FORMATS_FILTER = QStringLiteral("Images (*.png *.bmp *.jpg *.jpeg *.gif);;All files (*.*)");
 static const QString PICTURES_PATH = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+// for a new file, the first one is the default
+static const QString SAVE_FILTER = QStringLiteral("PNG (*.png);;JPEG (*.jpg *.jpeg);;BMP (*.bmp);;All files (*)");
 static const QString DEFAULT_FILE_NAME = QStringLiteral("Unnamed");
 static const int MESSAGE_TIMEOUT = 5000; // 5 sec
 
+// Qt picks the image format from the file extension
+static bool hasWritableSuffix(const QString& path)
+{
+    return QImageWriter::supportedImageFormats().contains(QFileInfo(path).suffix().toLower().toLatin1());
+}
+
 
 MainWindow::MainWindow(QWidget *parent, ChatId chatId, ChatWidget *chatWidget) :
-	QMainWindow(parent), chatId(chatId), chatType(ChatWidget::CHATTYPE_UNKNOWN), chatWidget(chatWidget),
+	QMainWindow(parent), m_modified(false), chatId(chatId), chatType(ChatWidget::CHATTYPE_UNKNOWN), chatWidget(chatWidget),
     ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
@@ -53,6 +61,7 @@ MainWindow::MainWindow(QWidget *parent, ChatId chatId, ChatWidget *chatWidget) :
     m_dock.setVisible(false);
     setStatusBar();
     setToolBox();
+    setColorPalette();
     setDock();
 
     m_strokeColorLabel.setToolTip(tr("Stroke color"));
@@ -92,6 +101,7 @@ MainWindow::MainWindow(QWidget *parent, ChatId chatId, ChatWidget *chatWidget) :
 
     ui->lblWarning->setVisible(false);
     MAX_LOBBY_MSG_SIZE = maxMessageSize();
+    updateImageSize();
 }
 
 MainWindow::~MainWindow()
@@ -100,8 +110,12 @@ MainWindow::~MainWindow()
 }
 
 void MainWindow::on_haveUpdate(){
-    std::cerr<<"PaintWindow::on_haveUpdate()"<<std::endl;
+    m_modified = true;
+    updateImageSize();
+}
 
+void MainWindow::updateImageSize()
+{
     /*if(chatType == ChatWidget::CHATTYPE_PRIVATE)
     {
         updateImage();
@@ -146,11 +160,14 @@ uint32_t MainWindow::maxMessageSize()
 void MainWindow::on_actionClear_triggered()
 {
     m_paintArea->setBlankLayer(400, 400, Qt::white);
-    on_haveUpdate();
+    m_modified = false; // nothing left to save
 }
 
 void MainWindow::on_actionOpen_file_triggered()
 {
+    if (!confirmDiscard()) {
+        return;
+    }
     auto file = QFileDialog::getOpenFileName(this, QStringLiteral("Open image"), PICTURES_PATH, FORMATS_FILTER);
     if (file.isNull()) {
         return;
@@ -159,6 +176,7 @@ void MainWindow::on_actionOpen_file_triggered()
         ui->statusBar->showMessage(QStringLiteral("Opened ") + file, MESSAGE_TIMEOUT);
         m_filePath = file;
         m_fileName = QFileInfo(file).fileName();
+        m_modified = false;
     }
     else {
         ui->statusBar->showMessage(QStringLiteral("Can't open ") + file, MESSAGE_TIMEOUT);
@@ -167,10 +185,7 @@ void MainWindow::on_actionOpen_file_triggered()
 
 void MainWindow::on_actionSave_file_triggered()
 {
-    static const QString SAVE_SUCCESS = QStringLiteral("Saved image to ");
-    static const QString SAVE_FAILED = QStringLiteral("Can't save to ");
-    bool result = QFileInfo(m_filePath).exists() ? saveExistingFile() : saveNewFile();
-    ui->statusBar->showMessage((result ? SAVE_SUCCESS : SAVE_FAILED) + m_fileName, MESSAGE_TIMEOUT);
+    saveImage();
 }
 
 void MainWindow::on_actionSelect_color_triggered()
@@ -214,48 +229,92 @@ void MainWindow::setStatusBar()
     ui->statusBar->addPermanentWidget(zoom);
 }
 
+void MainWindow::setColorPalette()
+{
+    connect(ui->colorPalette, &ColorPalette::strokeColorPicked, &m_strokeColorLabel, &ColorLabel::setColor);
+    connect(ui->colorPalette, &ColorPalette::strokeColorPicked, m_paintArea, &PaintArea::setPenColor);
+    connect(ui->colorPalette, &ColorPalette::fillColorPicked, &m_fillColorLabel, &ColorLabel::setColor);
+    connect(ui->colorPalette, &ColorPalette::fillColorPicked, m_paintArea, &PaintArea::setBrushColor);
+    // Keep the colors chosen in the dialogs
+    connect(m_strokeColorLabel.dialog(), &QColorDialog::colorSelected, ui->colorPalette, &ColorPalette::addCustomColor);
+    connect(m_fillColorLabel.dialog(), &QColorDialog::colorSelected, ui->colorPalette, &ColorPalette::addCustomColor);
+}
+
 void MainWindow::setDock()
 {
-    static QLabel* title = new QLabel(QStringLiteral("Layers"));
+    // not static: every window needs its own label, the dock deletes it
+    QLabel* title = new QLabel(QStringLiteral("Layers"));
     title->setAlignment(Qt::AlignHCenter);
     m_dock.setTitleBarWidget(title);
     m_dock.setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
     m_dock.setWidget(m_layersList);
+    m_layersList->setPaintWidget(m_paintArea->paintWidget());
     addDockWidget(Qt::RightDockWidgetArea, &m_dock);
 }
 
-bool MainWindow::saveExistingFile()
+bool MainWindow::saveImage()
 {
-    return (m_paintArea->saveImage().save(m_filePath));
-}
-
-bool MainWindow::saveNewFile()
-{
-    QString filter = QStringLiteral("All files (*.*);;");
-    foreach (const auto& x, QImageWriter::supportedImageFormats()) {
-        filter += QStringLiteral(".") += QString::fromLatin1(x) += QStringLiteral(";;");
+    // An opened GIF, for example, can be read but not written: ask for a new name
+    if (QFileInfo(m_filePath).isFile() && hasWritableSuffix(m_filePath)) {
+        return saveImageTo(m_filePath);
     }
-    filter.chop(2);
-    m_filePath = QFileDialog::getSaveFileName(this, QStringLiteral("Save image"), PICTURES_PATH, filter);
-    if (m_filePath.isNull()) {
+
+    QString filter;
+    QString path = QFileDialog::getSaveFileName(this, tr("Save image"), PICTURES_PATH, SAVE_FILTER, &filter);
+    if (path.isEmpty()) {
         return false;
     }
-    m_fileName = QFileInfo(m_filePath).fileName();
-    return m_paintArea->saveImage().save(m_filePath);
+    if (!hasWritableSuffix(path)) {
+        if (filter.startsWith(QLatin1String("JPEG"))) {
+            path += QStringLiteral(".jpg");
+        } else if (filter.startsWith(QLatin1String("BMP"))) {
+            path += QStringLiteral(".bmp");
+        } else {
+            path += QStringLiteral(".png");
+        }
+        // The file dialog only asked about the name without the extension
+        if (QFileInfo(path).exists()
+                && QMessageBox::question(this, tr("Save image"), tr("%1 already exists. Replace it?").arg(QFileInfo(path).fileName()),
+                                         QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) {
+            return false;
+        }
+    }
+    return saveImageTo(path);
 }
 
-int MainWindow::confirmSaveAction()
+bool MainWindow::saveImageTo(const QString& path)
 {
-    return QMessageBox::question(this, QStringLiteral(""), QStringLiteral("Save changes to ") + m_fileName + QStringLiteral("?"), QMessageBox::Yes, QMessageBox::No, QMessageBox::Cancel);
+    const QString name = QFileInfo(path).fileName();
+    if (!m_paintArea->saveImage().save(path)) {
+        ui->statusBar->showMessage(tr("Can't save to %1").arg(name), MESSAGE_TIMEOUT);
+        return false;
+    }
+    m_filePath = path;
+    m_fileName = name;
+    m_modified = false;
+    ui->statusBar->showMessage(tr("Saved image to %1").arg(name), MESSAGE_TIMEOUT);
+    return true;
+}
+
+bool MainWindow::confirmDiscard()
+{
+    if (!m_modified) {
+        return true;
+    }
+    switch (QMessageBox::question(this, windowTitle(), tr("Save changes to %1?").arg(m_fileName),
+                                  QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel)) {
+    case QMessageBox::Yes:
+        return saveImage(); // keep the picture if it was not saved
+    case QMessageBox::No:
+        return true;
+    default:
+        return false;
+    }
 }
 
 void MainWindow::on_actionNew_image_triggered()
 {
-    switch (confirmSaveAction()) {
-    case QMessageBox::Yes:
-        on_actionSave_file_triggered();
-        break;
-    case QMessageBox::Cancel:
+    if (!confirmDiscard()) {
         return;
     }
     auto dlg = new NewImageDialog(this);
@@ -263,19 +322,14 @@ void MainWindow::on_actionNew_image_triggered()
     if (dlg->exec()) {
         m_paintArea->setBlankLayer(dlg->width(), dlg->height(), dlg->color());
         m_fileName = DEFAULT_FILE_NAME;
-        m_filePath = DEFAULT_FILE_NAME;
+        m_filePath.clear();
+        m_modified = false;
     }
 }
 
 void MainWindow::on_actionPaste_triggered()
 {
-    switch (confirmSaveAction()) {
-    case QMessageBox::Yes:
-        on_actionSave_file_triggered();
-        break;
-    case QMessageBox::Cancel:
-        return;
-    }
+    // Nothing to confirm, the pasted image becomes a new layer
     if (!m_paintArea->pasteImage()) {
         ui->statusBar->showMessage(QStringLiteral("Clipboard doesn't contain acceptable image"), MESSAGE_TIMEOUT);
     }
@@ -316,14 +370,7 @@ void MainWindow::on_actionCopy_triggered()
 
 void MainWindow::closeEvent(QCloseEvent* e)
 {
-    switch (confirmSaveAction()) {
-    case QMessageBox::Yes:
-        on_actionSave_file_triggered();
-        break;
-    case QMessageBox::Cancel:
-        e->setAccepted(false);
-        return;
-    }
+    e->setAccepted(confirmDiscard());
 }
 
 PaintArea* MainWindow::paintArea() const

@@ -33,6 +33,7 @@ add_library(RetroPaint MODULE
     mainwindow.cpp
     paintarea.cpp
     colorlabel.cpp
+    colorpalette.cpp
     newimagedialog.cpp
     resizedialog.cpp
     brushtool.cpp
@@ -52,6 +53,7 @@ add_library(RetroPaint MODULE
     mainwindow.h
     paintarea.h
     colorlabel.h
+    colorpalette.h
     newimagedialog.h
     resizedialog.h
     painttool.h

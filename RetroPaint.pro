@@ -46,6 +46,7 @@ SOURCES += \
     mainwindow.cpp \
     paintarea.cpp \
     colorlabel.cpp \
+    colorpalette.cpp \
     newimagedialog.cpp \
     resizedialog.cpp \
     brushtool.cpp \
@@ -66,6 +67,7 @@ HEADERS += \
     mainwindow.h \
     paintarea.h \
     colorlabel.h \
+    colorpalette.h \
     newimagedialog.h \
     resizedialog.h \
     painttool.h \

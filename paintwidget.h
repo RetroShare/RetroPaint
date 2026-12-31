@@ -39,9 +39,25 @@ public:
     void flipVertical();
     void rezoom(int zoom);
 
+    // size of the picture itself, independent of the zoom
+    QSize imageSize() const;
+
+    // Layers, index 0 is the bottom one
+    int layerCount() const;
+    QString layerName(int index) const;
+    bool layerVisible(int index) const;
     void setLayerVisible(int index, bool visible);
+    int selectedLayer() const;
+    void selectLayer(int index);
+    void newLayer();
+    void duplicateLayer(int index);
+    void deleteLayer(int index);
 
 signals:
+    // layers were added, removed, renamed, selected, shown or hidden
+    void layersChanged();
+    // a layer operation changed the picture
+    void contentChanged();
     void mousePress(const QPoint&, QImage*);
     void mouseMove(const QPoint&, QImage*);
     void mouseRelease(const QPoint&, QImage*);
@@ -49,7 +65,12 @@ signals:
 private:
     QBrush m_checkeredBackground;
 
+    bool validLayer(int index) const;
+    void insertLayer(int index, const Layer& layer);
+
     int m_selectedLayer;
+
+    int m_layerCounter; // for the names of new layers
 
     QVector<Layer> m_layers;
 

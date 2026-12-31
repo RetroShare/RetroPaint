@@ -28,6 +28,7 @@ private:
     QColor m_color;
     bool m_clickable;
     void mouseReleaseEvent(QMouseEvent* ev) override;
+    void paintEvent(QPaintEvent* ev) override;
 public slots:
     void setColor(const QColor& color);
 public:
