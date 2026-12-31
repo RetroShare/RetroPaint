@@ -1,0 +1,10 @@
+RetroPaint logo
+  Files:     app.png, retropaint-logo-palette.svg
+  Copyright: (C) 2026 RetroShare Team <retroshare.project@gmail.com>
+  License:   GPL-3.0-or-later (see ../LICENSE)
+  Note:      Original artwork, created with Claude (AI).
+
+All other icons
+  Source:    Oxygen icon theme, https://github.com/KDE/oxygen-icons5
+  Copyright: The Oxygen Team
+  License:   LGPL-3.0

@@ -10,6 +10,9 @@ Supports image loading and saving, basic drawing, etc.
 
 Uses icons from [Oxygen theme](https://github.com/KDE/oxygen-icons5/) by The Oxygen Team (LGPL v3).
 
+The RetroPaint logo (`icons/app.png`, `icons/retropaint-logo-palette.svg`) is
+Copyright (C) 2026 RetroShare Team, licensed under the GPL v3 or later.
+
 # RetroPaint plugin for RetroShare chat rooms
 
 Adds a paint button to the chat bar of RetroShare chat rooms.
