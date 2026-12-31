@@ -34,5 +34,10 @@
         <file>icons/layers.png</file>
         <file>icons/send.png</file>
         <file>icons/clear-2.png</file>
+        <file>icons/resize.png</file>
+        <file>icons/arrow.png</file>
+        <file>icons/text.png</file>
+        <file>icons/spray.png</file>
+        <file>icons/edit-colors.png</file>
     </qresource>
 </RCC>

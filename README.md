@@ -6,7 +6,16 @@ Simple graphics editor using Qt 5 library.
 Based on QtPaint by [SillyLossy](https://github.com/SillyLossy) (2017, LGPL v3 or later),
 modified by the RetroShare Team as a RetroShare plugin.
 
-Supports image loading and saving, basic drawing, etc.
+Features:
+
+- Tools: brush, spray, eraser, flood fill, color picker, text, line, arrow,
+  rectangle and ellipse (hold Shift for straight lines, squares and circles)
+- Shapes: polygons, stars, arrows, speech bubbles and symbols
+- Undo and redo
+- Brush size: list, own number, or the + and - keys
+- Color palette: left click sets the stroke color, right click the fill color
+- Layers, rotate, flip, zoom
+- Open, save, copy and paste images
 
 Uses icons from [Oxygen theme](https://github.com/KDE/oxygen-icons5/) by The Oxygen Team (LGPL v3).
 

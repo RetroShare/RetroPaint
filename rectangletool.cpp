@@ -44,7 +44,7 @@ void RectangleTool::paint(PaintEvent *event, bool temporary)
         painter.setRenderHint(QPainter::Antialiasing);
     painter.setPen(event->pen);
     painter.setBrush(event->brush);
-    painter.drawRect(QRect(m_originPoint, event->currentPoint));
+    painter.drawRect(QRect(m_originPoint, squareEndPoint(event)));
 }
 
 void RectangleTool::onMouseMove(PaintEvent* event)

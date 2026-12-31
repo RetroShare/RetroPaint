@@ -53,9 +53,17 @@ SOURCES += \
     erasertool.cpp \
     linetool.cpp \
     rectangletool.cpp \
-    widthbutton.cpp \
+    optionsbar.cpp \
     floodfilltool.cpp \
     ellipsetool.cpp \
+    arrowtool.cpp \
+    spraytool.cpp \
+    colorpickertool.cpp \
+    texttool.cpp \
+    shapes.cpp \
+    shapetool.cpp \
+    shapemenu.cpp \
+    textdialog.cpp \
     layer.cpp \
     paintwidget.cpp \
     zoomslider.cpp \
@@ -75,9 +83,17 @@ HEADERS += \
     erasertool.h \
     linetool.h \
     rectangletool.h \
-    widthbutton.h \
+    optionsbar.h \
     floodfilltool.h \
     ellipsetool.h \
+    arrowtool.h \
+    spraytool.h \
+    colorpickertool.h \
+    texttool.h \
+    shapes.h \
+    shapetool.h \
+    shapemenu.h \
+    textdialog.h \
     layer.h \
     paintwidget.h \
     zoomslider.h \
@@ -88,6 +104,8 @@ HEADERS += \
 FORMS += \
     mainwindow.ui \
     newimagedialog.ui \
+    textdialog.ui \
+    optionsbar.ui \
     resizedialog.ui \
     zoomslider.ui \
     layerslist.ui

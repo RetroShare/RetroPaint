@@ -19,14 +19,13 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 #include <QMainWindow>
 #include <QLabel>
-#include <QComboBox>
 #include <QDockWidget>
 #include <QTimer>
 
 #include "paintarea.h"
-#include "colorlabel.h"
-#include "widthbutton.h"
+#include "optionsbar.h"
 #include "layerslist.h"
+#include "textdialog.h"
 
 #include <gui/chat/ChatWidget.h>
 
@@ -78,18 +77,20 @@ private:
     LayersList* m_layersList;
     QString m_filePath;
     bool m_modified; // changed since the last save, open or new
-    QComboBox m_toolbox;
     QDockWidget m_dock;
     //Ui::MainWindow* ui;
-    WidthButton* m_widthButton;
-    ColorLabel m_strokeColorLabel;
-    ColorLabel m_fillColorLabel;
+    OptionsBar* m_optionsBar;
+    QLabel* m_dimensionsLabel; // width and height, in the status bar
     PaintArea* m_paintArea;
+    TextDialog* m_textDialog;
+    QPoint m_textPosition;
 private:
     void closeEvent(QCloseEvent*) override;
-    void setToolBox();
+    void setTools();
+    void setShapeMenu();
+    void setTextDialog();
     void setStatusBar();
-    void setColorPalette();
+    void setOptionsBar();
     void setDock();
     void updateImageSize();
     // Both return false if nothing was written (failed or cancelled)

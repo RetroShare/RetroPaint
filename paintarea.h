@@ -31,6 +31,11 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include "floodfilltool.h"
 #include "erasertool.h"
 #include "ellipsetool.h"
+#include "arrowtool.h"
+#include "spraytool.h"
+#include "colorpickertool.h"
+#include "texttool.h"
+#include "shapetool.h"
 #include "layer.h"
 
 class PaintArea : public QScrollArea {
@@ -46,8 +51,24 @@ public slots:
 
     void mouseRelease(const QPoint&, QImage*);
 
+    void undo();
+
+    void redo();
+
 signals:
     void contentChanged();
+
+    void historyChanged(bool canUndo, bool canRedo);
+
+    // The color picker tool was used
+    void colorPicked(const QColor& color);
+
+    // The text tool was used: show a dialog and call drawText()
+    void textRequested(const QPoint& position);
+
+private slots:
+    // Call after every change of the picture: records it for undo
+    void commitChange();
 
 public:
     enum PaintLimits {
@@ -87,6 +108,18 @@ public:
 
     QSize imageSize() const;
 
+    // Shape for the shape tool, see shapes.h
+    void setShape(int shape);
+
+    // Forgets all undo steps, e.g. after another file was opened
+    void resetHistory();
+
+    // Text with its top left corner at position, in the stroke color
+    void drawText(const QPoint& position, const QString& text, const QFont& font);
+
+    // Shows the text without changing the picture, an empty text removes it
+    void previewText(const QPoint& position, const QString& text, const QFont& font);
+
     PaintWidget* paintWidget() const;
 
     QPixmap* toolLayer();
@@ -113,18 +146,31 @@ private:
     void setDefaultPen();
     PaintEvent *fillPaintEvent(const QPoint &point, QImage*);
     QPoint adjustedPos(const QPoint&);
+    void updateCursorSize();
+    void paintText(QPaintDevice* device, const QPoint& position, const QString& text, const QFont& font);
+    void restoreState(QVector<PaintWidget::State>& from, QVector<PaintWidget::State>& to);
 private:
     bool m_collectMouseMove;
     int m_selectedTool;
     bool m_antialiasingEnabled;
+    ShapeTool* m_shapeTool = new ShapeTool();
     const QVector<PaintTool*> m_tools {
         new BrushTool(),
         new EraserTool(),
         new LineTool(),
         new EllipseTool(),
         new RectangleTool(),
-        new FloodFillTool()
+        new FloodFillTool(),
+        new ArrowTool(),
+        m_shapeTool,
+        new SprayTool(),
+        new TextTool(),
+        new ColorPickerTool()
     };
+
+    QVector<PaintWidget::State> m_undoStates;
+    QVector<PaintWidget::State> m_redoStates;
+    PaintWidget::State m_currentState; // after the last change
 
     int m_zoom;
 

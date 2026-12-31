@@ -32,6 +32,10 @@ protected:
     QPoint m_originPoint;
     virtual void paint(PaintEvent* event, bool temporary);
     void clearToolLayer(QPixmap*);
+    // Where the shape ends. With Shift, lines snap to 45 degrees and
+    // rectangles and ellipses become squares and circles.
+    QPoint endPoint(const PaintEvent* event) const;
+    QPoint squareEndPoint(const PaintEvent* event) const;
 };
 
 #endif // LINETOOL_H

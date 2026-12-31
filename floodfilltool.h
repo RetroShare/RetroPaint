@@ -29,6 +29,7 @@ public:
     virtual void onMousePress(PaintEvent*) override;
     virtual void onMouseRelease(PaintEvent*) override;
     virtual void onMouseMove(PaintEvent*) override;
+    int cursorSize(int) const override { return 0; }
 private:
     QColor m_fillColor;
     int imageWidth;

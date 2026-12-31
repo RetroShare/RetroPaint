@@ -28,6 +28,9 @@ public:
     virtual void onMousePress(PaintEvent*) = 0;
     virtual void onMouseRelease(PaintEvent*) = 0;
     virtual void onMouseMove(PaintEvent*) = 0;
+    // Diameter of the circle shown at the mouse, in pixels of the picture.
+    // 0 for tools that do not use the brush size.
+    virtual int cursorSize(int penWidth) const { return penWidth; }
 };
 
 #endif // PAINTTOOL_H

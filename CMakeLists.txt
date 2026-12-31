@@ -40,9 +40,17 @@ add_library(RetroPaint MODULE
     erasertool.cpp
     linetool.cpp
     rectangletool.cpp
-    widthbutton.cpp
+    optionsbar.cpp
     floodfilltool.cpp
     ellipsetool.cpp
+    arrowtool.cpp
+    spraytool.cpp
+    colorpickertool.cpp
+    texttool.cpp
+    shapes.cpp
+    shapetool.cpp
+    shapemenu.cpp
+    textdialog.cpp
     layer.cpp
     paintwidget.cpp
     zoomslider.cpp
@@ -61,9 +69,17 @@ add_library(RetroPaint MODULE
     erasertool.h
     linetool.h
     rectangletool.h
-    widthbutton.h
+    optionsbar.h
     floodfilltool.h
     ellipsetool.h
+    arrowtool.h
+    spraytool.h
+    colorpickertool.h
+    texttool.h
+    shapes.h
+    shapetool.h
+    shapemenu.h
+    textdialog.h
     layer.h
     paintwidget.h
     zoomslider.h
@@ -72,6 +88,8 @@ add_library(RetroPaint MODULE
 
     mainwindow.ui
     newimagedialog.ui
+    textdialog.ui
+    optionsbar.ui
     resizedialog.ui
     zoomslider.ui
     layerslist.ui

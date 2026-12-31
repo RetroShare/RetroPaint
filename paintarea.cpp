@@ -29,6 +29,11 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 static const int DEFAULT_ZOOM = 100;
 
+// Undo steps: as many as fit into the memory limit, within these bounds
+static const int MIN_UNDO_STEPS = 5;
+static const int MAX_UNDO_STEPS = 50;
+static const int UNDO_MEMORY = 200 * 1024 * 1024;
+
 PaintArea::PaintArea(QWidget* parent) : QScrollArea(parent), m_paintWidget(new PaintWidget())
 {
     m_collectMouseMove = false;
@@ -39,12 +44,13 @@ PaintArea::PaintArea(QWidget* parent) : QScrollArea(parent), m_paintWidget(new P
     setAlignment(Qt::AlignCenter);
     setBackgroundRole(QPalette::Midlight);
     setBlankLayer();
+    resetHistory();
     setDefaultPen();
     setWidget(m_paintWidget);
     connect(m_paintWidget, &PaintWidget::mouseMove, this, &PaintArea::mouseMove);
     connect(m_paintWidget, &PaintWidget::mouseRelease, this, &PaintArea::mouseRelease);
     connect(m_paintWidget, &PaintWidget::mousePress, this, &PaintArea::mousePress);
-    connect(m_paintWidget, &PaintWidget::contentChanged, this, &PaintArea::contentChanged);
+    connect(m_paintWidget, &PaintWidget::contentChanged, this, &PaintArea::commitChange);
 }
 
 void PaintArea::setPenColor(const QColor& color)
@@ -55,6 +61,12 @@ void PaintArea::setPenColor(const QColor& color)
 void PaintArea::setPenWidth(int value)
 {
     m_pen.setWidth(value);
+    updateCursorSize();
+}
+
+void PaintArea::updateCursorSize()
+{
+    m_paintWidget->setCursorSize(m_tools[m_selectedTool]->cursorSize(m_pen.width()));
 }
 
 PaintArea::~PaintArea()
@@ -72,7 +84,7 @@ bool PaintArea::loadImage(const QString& path)
     image = image.convertToFormat(QImage::Format_ARGB32_Premultiplied);
     m_paintWidget->setSingleLayer(image);
     m_paintWidget->rezoom(m_zoom); // keep widget size in sync with the zoom used by adjustedPos()
-    emit contentChanged();
+    commitChange();
     return true;
 }
 
@@ -93,7 +105,7 @@ void PaintArea::setBlankLayer(int width, int height, QColor fill)
     QImage image = pixmap.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
     m_paintWidget->setSingleLayer(image);
     m_paintWidget->rezoom(m_zoom); // keep widget size in sync with the zoom used by adjustedPos()
-    emit contentChanged();
+    commitChange();
 }
 
 void PaintArea::mouseMove(const QPoint& pos, QImage* layer)
@@ -115,6 +127,9 @@ void PaintArea::mousePress(const QPoint& pos, QImage* layer)
     std::shared_ptr<PaintEvent> event (fillPaintEvent(adjusted,layer));
     m_tools[m_selectedTool]->onMousePress(event.get());
     m_paintWidget->repaint();
+    if (event->pickedColor.isValid()) {
+        emit colorPicked(event->pickedColor);
+    }
 }
 
 void PaintArea::mouseRelease(const QPoint& pos, QImage* layer)
@@ -128,7 +143,11 @@ void PaintArea::mouseRelease(const QPoint& pos, QImage* layer)
     m_paintWidget->repaint();
 
     // Trigger the update!
-    emit contentChanged();
+    commitChange();
+
+    if (event->textRequested) {
+        emit textRequested(event->currentPoint);
+    }
 }
 
 QImage PaintArea::saveImage()
@@ -144,6 +163,7 @@ void PaintArea::setDefaultPen()
     m_pen.setJoinStyle(Qt::MiterJoin);
     m_pen.setColor(DEFAULT_PEN_COLOR);
     m_pen.setWidth(DEFAULT_PEN_WIDTH);
+    updateCursorSize();
 }
 
 
@@ -157,7 +177,88 @@ PaintEvent *PaintArea::fillPaintEvent(const QPoint& point, QImage * layer)
     event->previousPoint = m_prevPoint;
     event->selectedLayer = layer;
     event->toolLayer = m_paintWidget->toolLayer();
+    event->modifiers = QApplication::keyboardModifiers();
+    event->paintWidget = m_paintWidget;
     return event;
+}
+
+void PaintArea::commitChange()
+{
+    const PaintWidget::State state = m_paintWidget->state();
+    if (state.samePicture(m_currentState)) {
+        return; // e.g. a click with a tool that does not paint
+    }
+    const QSize size = m_currentState.layers.isEmpty() ? QSize(1, 1) : m_currentState.layers[0].imageSize();
+    const int maxSteps = qBound(MIN_UNDO_STEPS, UNDO_MEMORY / qMax(1, size.width() * size.height() * 4), MAX_UNDO_STEPS);
+    m_undoStates.append(m_currentState);
+    while (m_undoStates.size() > maxSteps) {
+        m_undoStates.removeFirst();
+    }
+    m_redoStates.clear();
+    m_currentState = state;
+    emit historyChanged(true, false);
+    emit contentChanged();
+}
+
+void PaintArea::resetHistory()
+{
+    m_undoStates.clear();
+    m_redoStates.clear();
+    m_currentState = m_paintWidget->state();
+    emit historyChanged(false, false);
+}
+
+void PaintArea::restoreState(QVector<PaintWidget::State>& from, QVector<PaintWidget::State>& to)
+{
+    // Not in the middle of a stroke
+    if (from.isEmpty() || m_collectMouseMove) {
+        return;
+    }
+    to.append(m_currentState);
+    m_currentState = from.takeLast();
+    m_paintWidget->setState(m_currentState);
+    m_paintWidget->rezoom(m_zoom); // setState() resizes to 100%
+    emit historyChanged(!m_undoStates.isEmpty(), !m_redoStates.isEmpty());
+    emit contentChanged();
+}
+
+void PaintArea::undo()
+{
+    restoreState(m_undoStates, m_redoStates);
+}
+
+void PaintArea::redo()
+{
+    restoreState(m_redoStates, m_undoStates);
+}
+
+void PaintArea::paintText(QPaintDevice* device, const QPoint& position, const QString& text, const QFont& font)
+{
+    QPainter painter(device);
+    painter.setRenderHint(QPainter::TextAntialiasing);
+    painter.setFont(font);
+    painter.setPen(m_pen.color());
+    painter.drawText(QRect(position, QSize(1, 1)), Qt::AlignLeft | Qt::AlignTop | Qt::TextDontClip, text);
+}
+
+void PaintArea::drawText(const QPoint& position, const QString& text, const QFont& font)
+{
+    previewText(position, QString(), font);
+    if (text.trimmed().isEmpty()) {
+        return;
+    }
+    paintText(m_paintWidget->selectedImage(), position, text, font);
+    m_paintWidget->update();
+    commitChange();
+}
+
+void PaintArea::previewText(const QPoint& position, const QString& text, const QFont& font)
+{
+    m_paintWidget->toolLayer()->fill(Qt::transparent);
+    if (!text.isEmpty()) {
+        paintText(m_paintWidget->toolLayer(), position, text, font);
+    }
+    m_paintWidget->update();
 }
 
 int PaintArea::zoom() const
@@ -212,6 +313,12 @@ int PaintArea::selectedTool() const
 void PaintArea::setSelectedTool(int i)
 {
     m_selectedTool = i;
+    updateCursorSize();
+}
+
+void PaintArea::setShape(int shape)
+{
+    m_shapeTool->setShape(shape);
 }
 
 bool PaintArea::pasteImage()
@@ -254,7 +361,7 @@ void PaintArea::transform(int type)
     m_paintWidget->repaint();
 
     // Trigger update after rotation/flip
-    emit contentChanged();
+    commitChange();
 }
 
 QImage PaintArea::getImage(){

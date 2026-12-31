@@ -18,6 +18,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include "paintarea.h"
 #include "QPainter"
 #include <QDebug>
+#include <QtMath>
 
 const QString LineTool::toolName()
 {
@@ -61,7 +62,29 @@ void LineTool::paint(PaintEvent* event, bool temporary)
     if (event->antialiasingEnabled)
         painter.setRenderHint(QPainter::Antialiasing);
     painter.setPen(event->pen);
-    painter.drawLine(m_originPoint, event->currentPoint);
+    painter.drawLine(m_originPoint, endPoint(event));
+}
+
+QPoint LineTool::endPoint(const PaintEvent* event) const
+{
+    const QPoint delta = event->currentPoint - m_originPoint;
+    if (!(event->modifiers & Qt::ShiftModifier) || delta.isNull()) {
+        return event->currentPoint;
+    }
+    const qreal angle = qRound(qAtan2(delta.y(), delta.x()) / M_PI_4) * M_PI_4;
+    // Length along the snapped direction, so that the end stays near the mouse
+    const qreal length = delta.x() * qCos(angle) + delta.y() * qSin(angle);
+    return m_originPoint + QPoint(qRound(length * qCos(angle)), qRound(length * qSin(angle)));
+}
+
+QPoint LineTool::squareEndPoint(const PaintEvent* event) const
+{
+    const QPoint delta = event->currentPoint - m_originPoint;
+    if (!(event->modifiers & Qt::ShiftModifier)) {
+        return event->currentPoint;
+    }
+    const int size = qMax(qAbs(delta.x()), qAbs(delta.y()));
+    return m_originPoint + QPoint(delta.x() < 0 ? -size : size, delta.y() < 0 ? -size : size);
 }
 
 void LineTool::clearToolLayer(QPixmap* layer)

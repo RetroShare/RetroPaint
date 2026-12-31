@@ -36,6 +36,7 @@ public:
     void setVisible(bool value);
     QImage* image();
     QSize imageSize() const;
+    bool sameImage(const Layer& other) const;
     void setImage(const QImage& image);
 };
 

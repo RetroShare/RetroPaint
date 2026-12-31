@@ -44,7 +44,7 @@ void EllipseTool::paint(PaintEvent* event, bool temporary)
         painter.setRenderHint(QPainter::Antialiasing);
     painter.setPen(event->pen);
     painter.setBrush(event->brush);
-    painter.drawEllipse(QRectF(m_originPoint, event->currentPoint));
+    painter.drawEllipse(QRectF(m_originPoint, squareEndPoint(event)));
 }
 
 

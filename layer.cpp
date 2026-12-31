@@ -56,6 +56,11 @@ QSize Layer::imageSize() const
     return m_image.size();
 }
 
+bool Layer::sameImage(const Layer& other) const
+{
+    return m_image == other.m_image;
+}
+
 void Layer::setImage(const QImage &image)
 {
     m_image = image;

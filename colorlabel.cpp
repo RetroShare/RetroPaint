@@ -34,7 +34,13 @@ void ColorLabel::setColor(const QColor& color)
 void ColorLabel::openColorSelectionDialog()
 {
     m_dialog->setOption(QColorDialog::ShowAlphaChannel);
-    m_dialog->setCurrentColor(m_color);
+    // The dialog keeps the transparency: a color chosen while there is none
+    // (fully transparent) would stay invisible
+    QColor color = m_color;
+    if (color.alpha() == 0) {
+        color.setAlpha(255);
+    }
+    m_dialog->setCurrentColor(color);
     m_dialog->show();
 }
 

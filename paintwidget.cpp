@@ -27,6 +27,7 @@ PaintWidget::PaintWidget(QWidget *parent) : QWidget(parent), m_selectedLayer(0),
     QCursor cursor;
     cursor.setShape(Qt::CrossCursor);
     setCursor(cursor);
+    setMouseTracking(true); // the brush circle follows the mouse
     QBitmap bitmap;
     if (!bitmap.load(QStringLiteral(":/background.bmp"))){
         qDebug() << "Can't load bitmap";
@@ -37,6 +38,7 @@ PaintWidget::PaintWidget(QWidget *parent) : QWidget(parent), m_selectedLayer(0),
 
 void PaintWidget::mouseMoveEvent(QMouseEvent* event)
 {
+    moveCursor(event->pos());
     // Only paint while the left button is actually held down
     if (!(event->buttons() & Qt::LeftButton))
         return;
@@ -67,13 +69,54 @@ void PaintWidget::paintEvent(QPaintEvent* event)
     qreal scaleX = size().width() / qreal(m_layers[0].image()->size().width());
     qreal scaleY = size().height() / qreal(m_layers[0].image()->size().height());
     qreal scale = qMin(scaleX, scaleY);
-    auto imageRect = QRectF(eventRect.topLeft() / scale, eventRect.bottomRight() / scale);
+    auto imageRect = QRectF(eventRect.x() / scale, eventRect.y() / scale, eventRect.width() / scale, eventRect.height() / scale);
     for (int i = 0; i < m_layers.size(); i++) {
         if (m_layers[i].visible()) {
             painter.drawImage(eventRect, *m_layers[i].image(), imageRect);
         }
     }
     painter.drawPixmap(eventRect, m_toolLayer, imageRect);
+    paintCursor(painter, scale);
+}
+
+void PaintWidget::setCursorSize(int size)
+{
+    m_cursorSize = size;
+    update();
+}
+
+void PaintWidget::moveCursor(const QPoint& pos)
+{
+    m_cursorPos = pos;
+    m_cursorVisible = true;
+    if (m_cursorSize > 0) {
+        update();
+    }
+}
+
+void PaintWidget::leaveEvent(QEvent* event)
+{
+    m_cursorVisible = false;
+    update();
+    QWidget::leaveEvent(event);
+}
+
+void PaintWidget::paintCursor(QPainter& painter, qreal scale)
+{
+    // A smaller circle would be hidden behind the cross of the mouse cursor
+    static const qreal MIN_DIAMETER = 4;
+    const qreal radius = m_cursorSize * scale / 2;
+    if (!m_cursorVisible || radius * 2 < MIN_DIAMETER) {
+        return;
+    }
+    // Black and white, to be visible on every color
+    const QPointF center = QPointF(m_cursorPos) + QPointF(0.5, 0.5);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(Qt::white, 1));
+    painter.drawEllipse(center, radius + 1, radius + 1);
+    painter.setPen(QPen(Qt::black, 1));
+    painter.drawEllipse(center, radius, radius);
 }
 
 QPixmap *PaintWidget::toolLayer()
@@ -178,6 +221,46 @@ void PaintWidget::deleteLayer(int index)
     update();
     emit layersChanged();
     emit contentChanged();
+}
+
+bool PaintWidget::State::samePicture(const State& other) const
+{
+    if (layers.size() != other.layers.size()) {
+        return false;
+    }
+    for (int i = 0; i < layers.size(); i++) {
+        const Layer& a = layers[i];
+        const Layer& b = other.layers[i];
+        if (a.name() != b.name() || a.visible() != b.visible() || !a.sameImage(b)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+PaintWidget::State PaintWidget::state() const
+{
+    State state;
+    state.layers = m_layers;
+    state.selectedLayer = m_selectedLayer;
+    state.layerCounter = m_layerCounter;
+    return state;
+}
+
+void PaintWidget::setState(const State& state)
+{
+    m_layers = state.layers;
+    m_selectedLayer = state.selectedLayer;
+    m_layerCounter = state.layerCounter;
+    resize(imageSize());
+    setToolLayer(imageSize());
+    update();
+    emit layersChanged();
+}
+
+QImage* PaintWidget::selectedImage()
+{
+    return m_layers[m_selectedLayer].image();
 }
 
 QSize PaintWidget::imageSize() const

@@ -20,14 +20,16 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include <QFileDialog>
 #include <QStandardPaths>
 #include <QImageWriter>
-#include <QCheckBox>
 #include <QMessageBox>
 #include <QCloseEvent>
 #include <QDockWidget>
+#include <QActionGroup>
 
 #include "newimagedialog.h"
 #include "paintarea.h"
 #include "zoomslider.h"
+#include "shapemenu.h"
+#include "shapes.h"
 
 #include <retroshare/rspeers.h>
 #include <retroshare/rschats.h>
@@ -60,13 +62,11 @@ MainWindow::MainWindow(QWidget *parent, ChatId chatId, ChatWidget *chatWidget) :
     m_layersList = new LayersList;
     m_dock.setVisible(false);
     setStatusBar();
-    setToolBox();
-    setColorPalette();
+    setTools();
+    setShapeMenu();
+    setTextDialog();
+    setOptionsBar();
     setDock();
-
-    m_strokeColorLabel.setToolTip(tr("Stroke color"));
-    m_fillColorLabel.setToolTip(tr("Fill color"));  
-
 
 	connect(m_paintArea, &PaintArea::contentChanged, this, &MainWindow::on_haveUpdate);
 
@@ -116,6 +116,9 @@ void MainWindow::on_haveUpdate(){
 
 void MainWindow::updateImageSize()
 {
+    const QSize size = m_paintArea->imageSize();
+    m_dimensionsLabel->setText(tr("%1 \u00d7 %2 px").arg(size.width()).arg(size.height()));
+
     /*if(chatType == ChatWidget::CHATTYPE_PRIVATE)
     {
         updateImage();
@@ -160,7 +163,7 @@ uint32_t MainWindow::maxMessageSize()
 void MainWindow::on_actionClear_triggered()
 {
     m_paintArea->setBlankLayer(400, 400, Qt::white);
-    m_modified = false; // nothing left to save
+    m_modified = false; // nothing left to save, and undo brings it back
 }
 
 void MainWindow::on_actionOpen_file_triggered()
@@ -176,6 +179,7 @@ void MainWindow::on_actionOpen_file_triggered()
         ui->statusBar->showMessage(QStringLiteral("Opened ") + file, MESSAGE_TIMEOUT);
         m_filePath = file;
         m_fileName = QFileInfo(file).fileName();
+        m_paintArea->resetHistory();
         m_modified = false;
     }
     else {
@@ -190,54 +194,95 @@ void MainWindow::on_actionSave_file_triggered()
 
 void MainWindow::on_actionSelect_color_triggered()
 {
-    m_strokeColorLabel.openColorSelectionDialog();
+    m_optionsBar->openStrokeColorDialog();
 }
 
-void MainWindow::setToolBox()
+void MainWindow::setTools()
 {
+    // The tool buttons are actions in mainwindow.ui. Their property "paintTool"
+    // is the icon name of the tool.
+    auto group = new QActionGroup(this);
     auto tools = m_paintArea->tools();
-    for (int i = 0; i < tools->size(); i++) {
-        auto tool = tools->at(i);
-        QIcon icon;
-        icon.addFile(":/icons/" + tool->iconName() + ".png");
-        m_toolbox.addItem(icon, tool->toolName());
+    foreach (QAction* action, findChildren<QAction*>()) {
+        const QString name = action->property("paintTool").toString();
+        for (int i = 0; !name.isEmpty() && i < tools->size(); i++) {
+            if (tools->at(i)->iconName() == name) {
+                group->addAction(action);
+                action->setChecked(i == m_paintArea->selectedTool());
+                connect(action, &QAction::triggered, m_paintArea, [this, i]() { m_paintArea->setSelectedTool(i); });
+            }
+        }
     }
-    connect(&m_toolbox, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged), m_paintArea, &PaintArea::setSelectedTool);
+
+    connect(ui->actionUndo, &QAction::triggered, m_paintArea, &PaintArea::undo);
+    connect(ui->actionRedo, &QAction::triggered, m_paintArea, &PaintArea::redo);
+    connect(m_paintArea, &PaintArea::historyChanged, this, [this](bool canUndo, bool canRedo) {
+        ui->actionUndo->setEnabled(canUndo);
+        ui->actionRedo->setEnabled(canRedo);
+    });
+}
+
+void MainWindow::setShapeMenu()
+{
+    auto menu = new ShapeMenu(this);
+    ui->actionShapes->setMenu(menu);
+    ui->actionShapes->setIcon(Shapes::icon(0));
+    // A click opens the menu, choosing a shape selects the tool
+    if (auto button = qobject_cast<QToolButton*>(ui->toolBar->widgetForAction(ui->actionShapes))) {
+        button->setPopupMode(QToolButton::InstantPopup);
+    }
+    connect(menu, &ShapeMenu::shapeSelected, this, [this](int shape) {
+        m_paintArea->setShape(shape);
+        ui->actionShapes->setIcon(Shapes::icon(shape));
+        ui->actionShapes->trigger();
+    });
+}
+
+void MainWindow::setTextDialog()
+{
+    m_textDialog = new TextDialog(this);
+    connect(m_paintArea, &PaintArea::textRequested, this, [this](const QPoint& position) {
+        m_textPosition = position;
+        m_textDialog->clearText();
+        m_textDialog->open();
+    });
+    connect(m_textDialog, &TextDialog::textChanged, this, [this]() {
+        if (m_textDialog->isVisible()) {
+            m_paintArea->previewText(m_textPosition, m_textDialog->text(), m_textDialog->textFont());
+        }
+    });
+    connect(m_textDialog, &QDialog::finished, this, [this](int result) {
+        m_paintArea->drawText(m_textPosition, result == QDialog::Accepted ? m_textDialog->text() : QString(), m_textDialog->textFont());
+    });
 }
 
 void MainWindow::setStatusBar()
 {
-    m_widthButton = new WidthButton(this);
-    auto checkButton = new QCheckBox(QStringLiteral("Antialiasing"));
-    checkButton->setChecked(m_paintArea->antialiasingEnabled());
-    connect(checkButton, &QCheckBox::toggled, m_paintArea, &PaintArea::setAntialiasingEnabled);
-    ui->statusBar->addPermanentWidget(m_widthButton);
-    //ui->statusBar->addPermanentWidget(new QLabel(QStringLiteral("Stroke color:")));
-    ui->statusBar->addPermanentWidget(&m_strokeColorLabel);
-    //ui->statusBar->addPermanentWidget(new QLabel(QStringLiteral("Fill color:")));
-    ui->statusBar->addPermanentWidget(&m_fillColorLabel);
-    ui->statusBar->addPermanentWidget(new QLabel(QStringLiteral("Tool:")));
-    ui->statusBar->addPermanentWidget(&m_toolbox);
-    ui->statusBar->addPermanentWidget(checkButton);
-    connect(m_widthButton->widthSlider(), &QSlider::valueChanged, m_paintArea, &PaintArea::setPenWidth);
-    m_strokeColorLabel.setColor(m_paintArea->pen().color());
-    connect(m_strokeColorLabel.dialog(), &QColorDialog::colorSelected, m_paintArea, &PaintArea::setPenColor);
-    m_fillColorLabel.setColor(m_paintArea->brush().color());
-    connect(m_fillColorLabel.dialog(), &QColorDialog::colorSelected, m_paintArea, &PaintArea::setBrushColor);
+    auto icon = new QLabel(this);
+    icon->setPixmap(QIcon(QStringLiteral(":/icons/resize.png")).pixmap(16, 16));
+    m_dimensionsLabel = new QLabel(this);
+    m_dimensionsLabel->setToolTip(tr("Width and height of the picture"));
+    ui->statusBar->addWidget(icon);
+    ui->statusBar->addWidget(m_dimensionsLabel);
+
     auto zoom = new ZoomSlider();
     connect(zoom->slider(), &QSlider::valueChanged, m_paintArea, &PaintArea::setZoom);
     ui->statusBar->addPermanentWidget(zoom);
 }
 
-void MainWindow::setColorPalette()
+void MainWindow::setOptionsBar()
 {
-    connect(ui->colorPalette, &ColorPalette::strokeColorPicked, &m_strokeColorLabel, &ColorLabel::setColor);
-    connect(ui->colorPalette, &ColorPalette::strokeColorPicked, m_paintArea, &PaintArea::setPenColor);
-    connect(ui->colorPalette, &ColorPalette::fillColorPicked, &m_fillColorLabel, &ColorLabel::setColor);
-    connect(ui->colorPalette, &ColorPalette::fillColorPicked, m_paintArea, &PaintArea::setBrushColor);
-    // Keep the colors chosen in the dialogs
-    connect(m_strokeColorLabel.dialog(), &QColorDialog::colorSelected, ui->colorPalette, &ColorPalette::addCustomColor);
-    connect(m_fillColorLabel.dialog(), &QColorDialog::colorSelected, ui->colorPalette, &ColorPalette::addCustomColor);
+    m_optionsBar = new OptionsBar(this);
+    m_optionsBar->setPenWidth(m_paintArea->pen().width());
+    m_optionsBar->setStrokeColor(m_paintArea->pen().color());
+    m_optionsBar->setFillColor(m_paintArea->brush().color());
+    m_optionsBar->setAntialiasing(m_paintArea->antialiasingEnabled());
+    connect(m_optionsBar, &OptionsBar::penWidthChanged, m_paintArea, &PaintArea::setPenWidth);
+    connect(m_optionsBar, &OptionsBar::strokeColorChanged, m_paintArea, &PaintArea::setPenColor);
+    connect(m_optionsBar, &OptionsBar::fillColorChanged, m_paintArea, &PaintArea::setBrushColor);
+    connect(m_optionsBar, &OptionsBar::antialiasingChanged, m_paintArea, &PaintArea::setAntialiasingEnabled);
+    connect(m_paintArea, &PaintArea::colorPicked, m_optionsBar, &OptionsBar::setStrokeColor);
+    ui->optionsToolBar->addWidget(m_optionsBar);
 }
 
 void MainWindow::setDock()
@@ -323,6 +368,7 @@ void MainWindow::on_actionNew_image_triggered()
         m_paintArea->setBlankLayer(dlg->width(), dlg->height(), dlg->color());
         m_fileName = DEFAULT_FILE_NAME;
         m_filePath.clear();
+        m_paintArea->resetHistory();
         m_modified = false;
     }
 }

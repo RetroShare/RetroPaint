@@ -29,6 +29,9 @@ public:
     void mousePressEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
+    void leaveEvent(QEvent* event) override;
+    // Diameter of the brush circle at the mouse, in pixels of the picture
+    void setCursorSize(int size);
     QPixmap* toolLayer();
     void setSingleLayer(const QImage&);
     void addLayer(const QImage&, const QString&);
@@ -41,6 +44,19 @@ public:
 
     // size of the picture itself, independent of the zoom
     QSize imageSize() const;
+
+    // The complete picture, for undo. Copies are cheap, the images are shared.
+    struct State {
+        QVector<Layer> layers;
+        int selectedLayer = 0;
+        int layerCounter = 1;
+        bool samePicture(const State& other) const;
+    };
+    State state() const;
+    void setState(const State& state);
+
+    // Image of the selected layer
+    QImage* selectedImage();
 
     // Layers, index 0 is the bottom one
     int layerCount() const;
@@ -65,10 +81,16 @@ signals:
 private:
     QBrush m_checkeredBackground;
 
+    void moveCursor(const QPoint& pos);
+    void paintCursor(QPainter& painter, qreal scale);
     bool validLayer(int index) const;
     void insertLayer(int index, const Layer& layer);
 
     int m_selectedLayer;
+
+    int m_cursorSize = 0;
+    QPoint m_cursorPos;
+    bool m_cursorVisible = false; // the mouse is over the picture
 
     int m_layerCounter; // for the names of new layers
 
