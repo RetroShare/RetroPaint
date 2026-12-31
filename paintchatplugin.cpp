@@ -21,9 +21,9 @@
 #include "paintchatplugin.h"
 
 #include "paintchatpopupchatdialog.h"
-#include "qtpaint_version.h"   // generated from qtpaint_version.h.in
+#include "retropaint_version.h"   // generated from retropaint_version.h.in
 
-#define IMAGE_QTPAINT ":/icons/app.png"
+#define IMAGE_RETROPAINT ":/icons/app.png"
 
 extern "C" {
 
@@ -69,18 +69,18 @@ PaintChatPlugin::~PaintChatPlugin(){
 }
 
 std::string PaintChatPlugin::getShortPluginDescription()const{
-    return std::string("QtPaint plugin for chat rooms");
+    return std::string("RetroPaint plugin for chat rooms");
 }
 std::string PaintChatPlugin::getPluginName()const{
-    return std::string("QtPaint");
+    return std::string("RetroPaint");
 }
 void PaintChatPlugin::getPluginVersion(int &major, int &minor, int &build, int &svn_rev)const{
-	// QtPaint's own version (qtpaint_version.h.in); svn_rev is the first
+	// RetroPaint's own version (retropaint_version.h.in); svn_rev is the first
 	// 7 hex digits of the git commit.
-	major = QTPAINT_VERSION_MAJOR;
-	minor = QTPAINT_VERSION_MINOR;
-	build = QTPAINT_VERSION_BUILD;
-	svn_rev = QTPAINT_GIT_REV_NUM;
+	major = RETROPAINT_VERSION_MAJOR;
+	minor = RETROPAINT_VERSION_MINOR;
+	build = RETROPAINT_VERSION_BUILD;
+	svn_rev = RETROPAINT_GIT_REV_NUM;
 }
 void PaintChatPlugin::setInterfaces(RsPlugInInterfaces &interfaces){
 
@@ -117,7 +117,7 @@ QIcon *PaintChatPlugin::qt_icon() const
     if (mIcon == NULL) {
         //Q_INIT_RESOURCE(paintchat_images);
 
-        mIcon = new QIcon(IMAGE_QTPAINT);
+        mIcon = new QIcon(IMAGE_RETROPAINT);
     }
 
     return mIcon;

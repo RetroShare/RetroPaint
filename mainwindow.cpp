@@ -30,7 +30,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include "zoomslider.h"
 
 #include <retroshare/rspeers.h>
-#include <retroshare/rsChats.h>
+#include <retroshare/rschats.h>
 #include <retroshare/rsidentity.h>
 #include <unistd.h>
 #include <util/imageutil.h>
@@ -87,7 +87,7 @@ MainWindow::MainWindow(QWidget *parent, ChatId chatId, ChatWidget *chatWidget) :
         lobby = info.lobby_name;
 
         std::string label = nick + "@" + lobby;
-        setWindowTitle(QString::fromStdString(label + " - QtPaint"));
+        setWindowTitle(QString::fromStdString(label + " - RetroPaint"));
     }
 
     ui->lblWarning->setVisible(false);
@@ -285,17 +285,18 @@ void MainWindow::on_actionPaste_triggered()
 void MainWindow::on_actionAbout_triggered()
 {
     static const QString copyright = QStringLiteral(
-                "<p>Copyright 2017 <a href='https://github.com/SillyLossy/'>SillyLossy</a></p>"
-                 "<p>QtPaint is free software: you can redistribute it and/or modify "
+                "<p>RetroPaint is based on QtPaint, modified by the RetroShare Team as a RetroShare plugin.</p>"
+                 "<p>Copyright 2017 <a href='https://github.com/SillyLossy/'>SillyLossy</a></p>"
+                 "<p>RetroPaint is free software: you can redistribute it and/or modify "
                  "it under the terms of the Lesser GNU General Public License as published by "
                  "the Free Software Foundation, either version 3 of the License, or "
                  "(at your option) any later version.</p>"
-                 "<p>QtPaint is distributed in the hope that it will be useful, "
+                 "<p>RetroPaint is distributed in the hope that it will be useful, "
                  "but WITHOUT ANY WARRANTY; without even the implied warranty of "
                  "MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the "
                  "Lesser GNU General Public License for more details</p>"
                  "<p>You should have received a copy of the Lesser GNU General Public License "
-                 "along with QtPaint. If not, see <a href='http://www.gnu.org/licenses/'>GNU.org</a>.</p>"
+                 "along with RetroPaint. If not, see <a href='http://www.gnu.org/licenses/'>GNU.org</a>.</p>"
                  "<p>Uses icons from Oxygen theme by The Oxygen Team (LGPL v3): "
                  "<a href='https://github.com/KDE/oxygen-icons5'>their GitHub</a>.</p>");
     QMessageBox msgBox(this);

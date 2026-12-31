@@ -29,7 +29,7 @@ PaintChatPopupChatDialog::PaintChatPopupChatDialog(ChatWidget *chatWidget)
 
     paintChatWindowToggleButton = new QToolButton ;
     paintChatWindowToggleButton->setText(QString()) ;
-    paintChatWindowToggleButton->setToolTip(tr("QtPaint"));
+    paintChatWindowToggleButton->setToolTip(tr("RetroPaint"));
     paintChatWindowToggleButton->setAutoRaise(true);
 
     QIcon icon ;
