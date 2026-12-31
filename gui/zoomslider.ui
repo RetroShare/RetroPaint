@@ -32,7 +32,7 @@
       <string>-</string>
      </property>
      <property name="icon">
-      <iconset resource="resources.qrc">
+      <iconset resource="../resources.qrc">
        <normaloff>:/icons/zoom-out.png</normaloff>:/icons/zoom-out.png</iconset>
      </property>
      <property name="shortcut">
@@ -71,7 +71,7 @@
       <string>+</string>
      </property>
      <property name="icon">
-      <iconset resource="resources.qrc">
+      <iconset resource="../resources.qrc">
        <normaloff>:/icons/zoom-in.png</normaloff>:/icons/zoom-in.png</iconset>
      </property>
      <property name="shortcut">
@@ -92,7 +92,7 @@
   </layout>
  </widget>
  <resources>
-  <include location="resources.qrc"/>
+  <include location="../resources.qrc"/>
  </resources>
  <connections/>
 </ui>

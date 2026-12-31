@@ -18,7 +18,6 @@
         <file>icons/flip-vertical.png</file>
         <file>icons/rotate-right.png</file>
         <file>icons/rotate-left.png</file>
-        <file>icons/resize.png</file>
         <file>icons/line.png</file>
         <file>icons/rectangle.png</file>
         <file>icons/clear.png</file>
@@ -36,6 +35,9 @@
         <file>icons/clear-2.png</file>
         <file>icons/resize.png</file>
         <file>icons/arrow.png</file>
+        <file>icons/select.png</file>
+        <file>icons/cut.png</file>
+        <file>icons/crop.png</file>
         <file>icons/text.png</file>
         <file>icons/spray.png</file>
         <file>icons/edit-colors.png</file>

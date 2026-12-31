@@ -20,7 +20,7 @@
    <string>RetroPaint</string>
   </property>
   <property name="windowIcon">
-   <iconset resource="resources.qrc">
+   <iconset resource="../resources.qrc">
     <normaloff>:/icons/app.png</normaloff>:/icons/app.png</iconset>
   </property>
   <property name="iconSize">
@@ -117,8 +117,10 @@
    <addaction name="actionUndo"/>
    <addaction name="actionRedo"/>
    <addaction name="separator"/>
+   <addaction name="actionCut"/>
    <addaction name="actionCopy"/>
    <addaction name="actionPaste"/>
+   <addaction name="actionCrop"/>
    <addaction name="separator"/>
    <addaction name="actionRotate_left"/>
    <addaction name="actionRotate_right"/>
@@ -170,6 +172,7 @@
    <addaction name="actionSend"/>
    <addaction name="actionClear"/>
    <addaction name="separator"/>
+   <addaction name="actionSelect"/>
    <addaction name="actionBrush"/>
    <addaction name="actionSpray"/>
    <addaction name="actionEraser"/>
@@ -187,7 +190,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/brush.png</normaloff>:/icons/brush.png</iconset>
    </property>
    <property name="text">
@@ -208,7 +211,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/spray.png</normaloff>:/icons/spray.png</iconset>
    </property>
    <property name="text">
@@ -229,7 +232,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/eraser.png</normaloff>:/icons/eraser.png</iconset>
    </property>
    <property name="text">
@@ -250,7 +253,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/color.png</normaloff>:/icons/color.png</iconset>
    </property>
    <property name="text">
@@ -271,7 +274,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/color-picker.png</normaloff>:/icons/color-picker.png</iconset>
    </property>
    <property name="text">
@@ -292,7 +295,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/text.png</normaloff>:/icons/text.png</iconset>
    </property>
    <property name="text">
@@ -313,7 +316,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/line.png</normaloff>:/icons/line.png</iconset>
    </property>
    <property name="text">
@@ -334,7 +337,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/arrow.png</normaloff>:/icons/arrow.png</iconset>
    </property>
    <property name="text">
@@ -355,7 +358,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/rectangle.png</normaloff>:/icons/rectangle.png</iconset>
    </property>
    <property name="text">
@@ -376,7 +379,7 @@
     <bool>true</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/ellipse.png</normaloff>:/icons/ellipse.png</iconset>
    </property>
    <property name="text">
@@ -406,12 +409,111 @@
     <string notr="true">shape</string>
    </property>
   </action>
+  <addaction name="actionDelete"/>
+  <addaction name="actionSelect_all"/>
+  <addaction name="actionDeselect"/>
+  <action name="actionSelect">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../resources.qrc">
+     <normaloff>:/icons/select.png</normaloff>:/icons/select.png</iconset>
+   </property>
+   <property name="text">
+    <string>Select</string>
+   </property>
+   <property name="toolTip">
+    <string>Select an area to move, resize, copy or crop it (M)</string>
+   </property>
+   <property name="shortcut">
+    <string>M</string>
+   </property>
+   <property name="paintTool" stdset="0">
+    <string notr="true">select</string>
+   </property>
+  </action>
+  <action name="actionCut">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../resources.qrc">
+     <normaloff>:/icons/cut.png</normaloff>:/icons/cut.png</iconset>
+   </property>
+   <property name="text">
+    <string>Cut</string>
+   </property>
+   <property name="toolTip">
+    <string>Cut the selection (Ctrl+X)</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+X</string>
+   </property>
+  </action>
+  <action name="actionCrop">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../resources.qrc">
+     <normaloff>:/icons/crop.png</normaloff>:/icons/crop.png</iconset>
+   </property>
+   <property name="text">
+    <string>Crop</string>
+   </property>
+   <property name="toolTip">
+    <string>Crop the picture to the selection (Ctrl+Shift+X)</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+Shift+X</string>
+   </property>
+  </action>
+  <action name="actionDelete">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Delete</string>
+   </property>
+   <property name="toolTip">
+    <string>Delete the selection (Del)</string>
+   </property>
+   <property name="shortcut">
+    <string>Del</string>
+   </property>
+  </action>
+  <action name="actionSelect_all">
+   <property name="text">
+    <string>Select all</string>
+   </property>
+   <property name="toolTip">
+    <string>Select all (Ctrl+A)</string>
+   </property>
+   <property name="shortcut">
+    <string>Ctrl+A</string>
+   </property>
+  </action>
+  <action name="actionDeselect">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Deselect</string>
+   </property>
+   <property name="toolTip">
+    <string>Remove the selection frame (Esc)</string>
+   </property>
+   <property name="shortcut">
+    <string>Esc</string>
+   </property>
+  </action>
   <action name="actionUndo">
    <property name="enabled">
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/undo.png</normaloff>:/icons/undo.png</iconset>
    </property>
    <property name="text">
@@ -429,7 +531,7 @@
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/redo.png</normaloff>:/icons/redo.png</iconset>
    </property>
    <property name="text">
@@ -444,7 +546,7 @@
   </action>
   <action name="actionOpen_file">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/open.png</normaloff>:/icons/open.png</iconset>
    </property>
    <property name="text">
@@ -459,7 +561,7 @@
   </action>
   <action name="actionSave_file">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/save.png</normaloff>:/icons/save.png</iconset>
    </property>
    <property name="text">
@@ -474,7 +576,7 @@
   </action>
   <action name="actionSelect_color">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/edit-colors.png</normaloff>:/icons/edit-colors.png</iconset>
    </property>
    <property name="text">
@@ -489,7 +591,7 @@
   </action>
   <action name="actionNew_image">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/new.png</normaloff>:/icons/new.png</iconset>
    </property>
    <property name="text">
@@ -504,7 +606,7 @@
   </action>
   <action name="actionPaste">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/paste.png</normaloff>:/icons/paste.png</iconset>
    </property>
    <property name="text">
@@ -519,7 +621,7 @@
   </action>
   <action name="actionAbout">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/about.png</normaloff>:/icons/about.png</iconset>
    </property>
    <property name="text">
@@ -531,7 +633,7 @@
   </action>
   <action name="actionCopy">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/copy.png</normaloff>:/icons/copy.png</iconset>
    </property>
    <property name="text">
@@ -546,7 +648,7 @@
   </action>
   <action name="actionFlip_horizontal">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/flip-horizontal.png</normaloff>:/icons/flip-horizontal.png</iconset>
    </property>
    <property name="text">
@@ -558,7 +660,7 @@
   </action>
   <action name="actionFlip_vertical">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/flip-vertical.png</normaloff>:/icons/flip-vertical.png</iconset>
    </property>
    <property name="text">
@@ -570,7 +672,7 @@
   </action>
   <action name="actionRotate_left">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/rotate-left.png</normaloff>:/icons/rotate-left.png</iconset>
    </property>
    <property name="text">
@@ -582,7 +684,7 @@
   </action>
   <action name="actionRotate_right">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/rotate-right.png</normaloff>:/icons/rotate-right.png</iconset>
    </property>
    <property name="text">
@@ -600,7 +702,7 @@
     <bool>false</bool>
    </property>
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/layers.png</normaloff>:/icons/layers.png</iconset>
    </property>
    <property name="text">
@@ -612,7 +714,7 @@
   </action>
   <action name="actionSend">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/send.png</normaloff>:/icons/send.png</iconset>
    </property>
    <property name="text">
@@ -621,7 +723,7 @@
   </action>
   <action name="actionClear">
    <property name="icon">
-    <iconset resource="resources.qrc">
+    <iconset resource="../resources.qrc">
      <normaloff>:/icons/clear-2.png</normaloff>:/icons/clear-2.png</iconset>
    </property>
    <property name="text">
@@ -638,7 +740,7 @@
   </customwidget>
  </customwidgets>
  <resources>
-  <include location="resources.qrc"/>
+  <include location="../resources.qrc"/>
  </resources>
  <connections/>
 </ui>

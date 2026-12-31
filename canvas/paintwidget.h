@@ -30,11 +30,13 @@ public:
     void mouseReleaseEvent(QMouseEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void leaveEvent(QEvent* event) override;
+    // Frame and handles of the selection, in pixels of the picture. An empty
+    // list of handles removes it.
+    void setSelectionFrame(const QRectF& frame, const QVector<QPointF>& handles);
     // Diameter of the brush circle at the mouse, in pixels of the picture
     void setCursorSize(int size);
     QPixmap* toolLayer();
     void setSingleLayer(const QImage&);
-    void addLayer(const QImage&, const QString&);
     void setToolLayer(const QSize&);
     QImage renderImage();
     void rotate(int degree);
@@ -58,6 +60,9 @@ public:
     // Image of the selected layer
     QImage* selectedImage();
 
+    // Cuts all layers to this part
+    void crop(const QRect& rect);
+
     // Layers, index 0 is the bottom one
     int layerCount() const;
     QString layerName(int index) const;
@@ -70,6 +75,10 @@ public:
     void deleteLayer(int index);
 
 signals:
+    // Mouse moved without a button
+    void mouseHover(const QPoint&);
+    // Emitted before the layers are changed or another one is selected
+    void aboutToChangeLayers();
     // layers were added, removed, renamed, selected, shown or hidden
     void layersChanged();
     // a layer operation changed the picture
@@ -83,10 +92,14 @@ private:
 
     void moveCursor(const QPoint& pos);
     void paintCursor(QPainter& painter, qreal scale);
+    void paintSelectionFrame(QPainter& painter, qreal scale);
     bool validLayer(int index) const;
     void insertLayer(int index, const Layer& layer);
 
     int m_selectedLayer;
+
+    QRectF m_selectionFrame;
+    QVector<QPointF> m_selectionHandles;
 
     int m_cursorSize = 0;
     QPoint m_cursorPos;

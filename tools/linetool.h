@@ -28,6 +28,16 @@ public:
     virtual void onMousePress(PaintEvent*) override;
     virtual void onMouseRelease(PaintEvent*) override;
     virtual void onMouseMove(PaintEvent*) override;
+    virtual LineTool* shapeTool() override { return this; }
+
+    // True if the shape is a line between the points and not the frame
+    virtual bool isLine() const { return true; }
+    QPoint shapeStart() const { return m_originPoint; }
+    // End of the shape for this mouse position, see endPoint()
+    virtual QPoint shapeEnd(const PaintEvent* event) const { return endPoint(event); }
+    // Paints the shape again, from start to the current point of the event.
+    // temporary: on the tool layer
+    void paintShape(PaintEvent* event, const QPoint& start, bool temporary);
 protected:
     QPoint m_originPoint;
     virtual void paint(PaintEvent* event, bool temporary);

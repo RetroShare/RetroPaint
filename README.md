@@ -12,6 +12,9 @@ Features:
 - Tools: brush, spray, eraser, flood fill, color picker, text, line, arrow,
   rectangle and ellipse (hold Shift for straight lines, squares and circles)
 - Shapes: polygons, stars, arrows, speech bubbles and symbols
+- Select tool: move, resize, copy, cut, delete or crop an area
+- Shapes, lines, text and pasted images can be moved and resized until you click
+  somewhere else
 - Undo and redo
 - Brush size: list, own number, or the + and - keys
 - Color palette: left click sets the stroke color, right click the fill color
@@ -26,6 +29,19 @@ Copyright (C) 2026 RetroShare Team, licensed under the GPL v3 or later.
 # RetroPaint plugin for RetroShare chat rooms
 
 Adds a paint button to the chat bar of RetroShare chat rooms.
+
+## Source code
+
+| Folder | Content |
+|--------|---------|
+| `canvas/` | the picture: drawing area, layers, selection, undo |
+| `gui/` | window, dialogs, bars and the button in the chat (`.ui` files for Qt Designer) |
+| `tools/` | the painting tools and shapes |
+| `icons/` | icons and logo |
+
+A new tool is a class based on `tools/painttool.h`. Add it to the list in
+`canvas/paintarea.h`, and a button to `gui/mainwindow.ui` whose property
+`paintTool` is the icon name of the tool.
 
 ## Build
 

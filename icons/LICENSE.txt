@@ -1,6 +1,7 @@
 RetroPaint logo and tool icons
   Files:     app.png, retropaint-logo-palette.svg,
-             arrow.png, text.png, spray.png, edit-colors.png
+             arrow.png, text.png, spray.png, edit-colors.png,
+             select.png, cut.png, crop.png
   Copyright: (C) 2026 RetroShare Team <retroshare.project@gmail.com>
   License:   GPL-3.0-or-later (see ../LICENSE)
   Note:      Original artwork, created with Claude (AI).

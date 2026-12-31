@@ -29,70 +29,74 @@ set(CMAKE_AUTOUIC ON)
 # plugin, as in RetroPaint.pro.
 add_library(RetroPaint MODULE
     paintchatplugin.cpp
-    paintchatpopupchatdialog.cpp
-    mainwindow.cpp
-    paintarea.cpp
-    colorlabel.cpp
-    colorpalette.cpp
-    newimagedialog.cpp
-    resizedialog.cpp
-    brushtool.cpp
-    erasertool.cpp
-    linetool.cpp
-    rectangletool.cpp
-    optionsbar.cpp
-    floodfilltool.cpp
-    ellipsetool.cpp
-    arrowtool.cpp
-    spraytool.cpp
-    colorpickertool.cpp
-    texttool.cpp
-    shapes.cpp
-    shapetool.cpp
-    shapemenu.cpp
-    textdialog.cpp
-    layer.cpp
-    paintwidget.cpp
-    zoomslider.cpp
-    layerslist.cpp
-
     paintchatplugin.h
-    paintchatpopupchatdialog.h
-    mainwindow.h
-    paintarea.h
-    colorlabel.h
-    colorpalette.h
-    newimagedialog.h
-    resizedialog.h
-    painttool.h
-    brushtool.h
-    erasertool.h
-    linetool.h
-    rectangletool.h
-    optionsbar.h
-    floodfilltool.h
-    ellipsetool.h
-    arrowtool.h
-    spraytool.h
-    colorpickertool.h
-    texttool.h
-    shapes.h
-    shapetool.h
-    shapemenu.h
-    textdialog.h
-    layer.h
-    paintwidget.h
-    zoomslider.h
-    layerslist.h
-    paintevent.h
 
-    mainwindow.ui
-    newimagedialog.ui
-    textdialog.ui
-    optionsbar.ui
-    resizedialog.ui
-    zoomslider.ui
-    layerslist.ui
+    canvas/layer.cpp
+    canvas/layer.h
+    canvas/paintarea.cpp
+    canvas/paintarea.h
+    canvas/paintwidget.cpp
+    canvas/paintwidget.h
+    canvas/selection.cpp
+    canvas/selection.h
+
+    gui/colorlabel.cpp
+    gui/colorlabel.h
+    gui/colorpalette.cpp
+    gui/colorpalette.h
+    gui/layerslist.cpp
+    gui/layerslist.h
+    gui/layerslist.ui
+    gui/mainwindow.cpp
+    gui/mainwindow.h
+    gui/mainwindow.ui
+    gui/newimagedialog.cpp
+    gui/newimagedialog.h
+    gui/newimagedialog.ui
+    gui/optionsbar.cpp
+    gui/optionsbar.h
+    gui/optionsbar.ui
+    gui/paintchatpopupchatdialog.cpp
+    gui/paintchatpopupchatdialog.h
+    gui/resizedialog.cpp
+    gui/resizedialog.h
+    gui/resizedialog.ui
+    gui/shapemenu.cpp
+    gui/shapemenu.h
+    gui/textdialog.cpp
+    gui/textdialog.h
+    gui/textdialog.ui
+    gui/zoomslider.cpp
+    gui/zoomslider.h
+    gui/zoomslider.ui
+
+    tools/arrowtool.cpp
+    tools/arrowtool.h
+    tools/brushtool.cpp
+    tools/brushtool.h
+    tools/colorpickertool.cpp
+    tools/colorpickertool.h
+    tools/ellipsetool.cpp
+    tools/ellipsetool.h
+    tools/erasertool.cpp
+    tools/erasertool.h
+    tools/floodfilltool.cpp
+    tools/floodfilltool.h
+    tools/linetool.cpp
+    tools/linetool.h
+    tools/paintevent.h
+    tools/painttool.h
+    tools/rectangletool.cpp
+    tools/rectangletool.h
+    tools/selecttool.h
+    tools/shapes.cpp
+    tools/shapes.h
+    tools/shapetool.cpp
+    tools/shapetool.h
+    tools/spraytool.cpp
+    tools/spraytool.h
+    tools/texttool.cpp
+    tools/texttool.h
 
     resources.qrc
 )
@@ -199,6 +203,9 @@ endif()
 # mainwindow.h on Windows.
 target_include_directories(RetroPaint PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/canvas
+    ${CMAKE_CURRENT_SOURCE_DIR}/gui
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools
     ${CMAKE_CURRENT_BINARY_DIR}   # generated retropaint_version.h
     ${RS_SUPERPROJECT_ROOT}/libretroshare/src
     ${RS_SUPERPROJECT_ROOT}/retroshare-gui/src

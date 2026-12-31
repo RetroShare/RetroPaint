@@ -24,6 +24,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include <QCloseEvent>
 #include <QDockWidget>
 #include <QActionGroup>
+#include <QApplication>
+#include <QClipboard>
 
 #include "newimagedialog.h"
 #include "paintarea.h"
@@ -65,6 +67,7 @@ MainWindow::MainWindow(QWidget *parent, ChatId chatId, ChatWidget *chatWidget) :
     setTools();
     setShapeMenu();
     setTextDialog();
+    setSelectionActions();
     setOptionsBar();
     setDock();
 
@@ -238,6 +241,27 @@ void MainWindow::setShapeMenu()
     });
 }
 
+void MainWindow::setSelectionActions()
+{
+    connect(ui->actionDelete, &QAction::triggered, m_paintArea, &PaintArea::deleteSelection);
+    connect(ui->actionCrop, &QAction::triggered, m_paintArea, &PaintArea::cropToSelection);
+    connect(ui->actionDeselect, &QAction::triggered, m_paintArea, &PaintArea::dropSelection);
+    connect(ui->actionCut, &QAction::triggered, this, [this]() {
+        m_paintArea->copyImage();
+        m_paintArea->deleteSelection();
+    });
+    connect(ui->actionSelect_all, &QAction::triggered, this, [this]() {
+        ui->actionSelect->trigger();
+        m_paintArea->selectAll();
+    });
+    connect(m_paintArea, &PaintArea::selectionChanged, this, [this](bool hasSelection) {
+        ui->actionCut->setEnabled(hasSelection);
+        ui->actionDelete->setEnabled(hasSelection);
+        ui->actionCrop->setEnabled(hasSelection);
+        ui->actionDeselect->setEnabled(hasSelection);
+    });
+}
+
 void MainWindow::setTextDialog()
 {
     m_textDialog = new TextDialog(this);
@@ -375,7 +399,10 @@ void MainWindow::on_actionNew_image_triggered()
 
 void MainWindow::on_actionPaste_triggered()
 {
-    // Nothing to confirm, the pasted image becomes a new layer
+    // With the select tool, the pasted image can be moved
+    if (!QApplication::clipboard()->image().isNull()) {
+        ui->actionSelect->trigger();
+    }
     if (!m_paintArea->pasteImage()) {
         ui->statusBar->showMessage(QStringLiteral("Clipboard doesn't contain acceptable image"), MESSAGE_TIMEOUT);
     }

@@ -20,6 +20,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include "paintevent.h"
 
 class PaintArea;
+class LineTool;
 
 class PaintTool {
 public:
@@ -31,6 +32,11 @@ public:
     // Diameter of the circle shown at the mouse, in pixels of the picture.
     // 0 for tools that do not use the brush size.
     virtual int cursorSize(int penWidth) const { return penWidth; }
+    // Not null for tools that draw a shape from one point to another. The
+    // shape can be moved and resized until something else is clicked.
+    virtual LineTool* shapeTool() { return nullptr; }
+    // True for the tool that selects an area
+    virtual bool marksArea() const { return false; }
 };
 
 #endif // PAINTTOOL_H

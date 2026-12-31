@@ -65,6 +65,13 @@ void LineTool::paint(PaintEvent* event, bool temporary)
     painter.drawLine(m_originPoint, endPoint(event));
 }
 
+void LineTool::paintShape(PaintEvent* event, const QPoint& start, bool temporary)
+{
+    m_originPoint = start;
+    event->modifiers = Qt::NoModifier; // Shift was already applied
+    paint(event, temporary);
+}
+
 QPoint LineTool::endPoint(const PaintEvent* event) const
 {
     const QPoint delta = event->currentPoint - m_originPoint;

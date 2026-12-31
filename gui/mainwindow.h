@@ -89,6 +89,7 @@ private:
     void setTools();
     void setShapeMenu();
     void setTextDialog();
+    void setSelectionActions();
     void setStatusBar();
     void setOptionsBar();
     void setDock();

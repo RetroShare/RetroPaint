@@ -14,12 +14,12 @@ You should have received a copy of the Lesser GNU General Public License
 along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef ELLIPSETOOL_H
-#define ELLIPSETOOL_H
+#ifndef RECTANGLETOOL_H
+#define RECTANGLETOOL_H
 
 #include "linetool.h"
 
-class EllipseTool : public LineTool {
+class RectangleTool : public LineTool {
 public:
     // PaintTool interface
 public:
@@ -27,9 +27,13 @@ public:
     virtual const QString iconName() override;
     virtual void onMouseMove(PaintEvent*) override;
     virtual void onMouseRelease(PaintEvent*) override;
+    bool isLine() const override { return false; }
+    QPoint shapeEnd(const PaintEvent* event) const override { return squareEndPoint(event); }
 
+    // LineTool interface
 protected:
+
     virtual void paint(PaintEvent* event, bool temporary) override;
 };
 
-#endif // ELLIPSETOOL_H
+#endif // RECTANGLETOOL_H

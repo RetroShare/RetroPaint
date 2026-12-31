@@ -36,6 +36,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include "colorpickertool.h"
 #include "texttool.h"
 #include "shapetool.h"
+#include "selecttool.h"
+#include "selection.h"
 #include "layer.h"
 
 class PaintArea : public QScrollArea {
@@ -51,11 +53,27 @@ public slots:
 
     void mouseRelease(const QPoint&, QImage*);
 
+    void mouseHover(const QPoint&);
+
     void undo();
 
     void redo();
 
+    // Selection: the marked area, or the shape, text or pasted image that can
+    // still be moved. All of them do nothing without a selection.
+
+    // Makes it a part of the picture and removes the frame
+    void dropSelection();
+
+    void deleteSelection();
+
+    void cropToSelection();
+
+    void selectAll();
+
 signals:
+    void selectionChanged(bool hasSelection);
+
     void contentChanged();
 
     void historyChanged(bool canUndo, bool canRedo);
@@ -98,8 +116,10 @@ public:
 
     void setBlankLayer(int width = DEFAULT_WIDTH, int height = DEFAULT_HEIGHT, QColor fill = QColor(Qt::white));
 
+    // The pasted image can be moved until dropSelection()
     bool pasteImage();
 
+    // Copies the selection, or the whole picture
     void copyImage();
 
     QImage getImage();
@@ -114,7 +134,8 @@ public:
     // Forgets all undo steps, e.g. after another file was opened
     void resetHistory();
 
-    // Text with its top left corner at position, in the stroke color
+    // Text with its top left corner at position, in the stroke color. It can be
+    // moved until dropSelection().
     void drawText(const QPoint& position, const QString& text, const QFont& font);
 
     // Shows the text without changing the picture, an empty text removes it
@@ -147,6 +168,18 @@ private:
     PaintEvent *fillPaintEvent(const QPoint &point, QImage*);
     QPoint adjustedPos(const QPoint&);
     void updateCursorSize();
+    void emitHistoryChanged();
+    // There is something that is not a part of the picture yet
+    bool isFloating() const;
+    // Shows the selection: its frame, and the floating object on the tool layer
+    void updateSelection();
+    void startFloating();
+    // Takes the marked area out of the layer, to move it
+    void liftSelection();
+    void clearArea(const QRect& rect);
+    void paintSelection(bool temporary);
+    int selectionPartAt(const QPoint& pos) const;
+    void mousePressEvent(QMouseEvent* event) override;
     void paintText(QPaintDevice* device, const QPoint& position, const QString& text, const QFont& font);
     void restoreState(QVector<PaintWidget::State>& from, QVector<PaintWidget::State>& to);
 private:
@@ -165,8 +198,14 @@ private:
         m_shapeTool,
         new SprayTool(),
         new TextTool(),
-        new ColorPickerTool()
+        new ColorPickerTool(),
+        new SelectTool()
     };
+
+    Selection m_selection;
+    bool m_dragSelection = false; // the mouse moves or resizes it
+    bool m_markArea = false;      // the mouse marks a new area
+    QPoint m_markStart;
 
     QVector<PaintWidget::State> m_undoStates;
     QVector<PaintWidget::State> m_redoStates;

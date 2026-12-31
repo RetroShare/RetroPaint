@@ -40,8 +40,10 @@ void PaintWidget::mouseMoveEvent(QMouseEvent* event)
 {
     moveCursor(event->pos());
     // Only paint while the left button is actually held down
-    if (!(event->buttons() & Qt::LeftButton))
+    if (!(event->buttons() & Qt::LeftButton)) {
+        emit mouseHover(event->pos());
         return;
+    }
     emit mouseMove(event->pos(), m_layers[m_selectedLayer].image());
 }
 
@@ -73,10 +75,56 @@ void PaintWidget::paintEvent(QPaintEvent* event)
     for (int i = 0; i < m_layers.size(); i++) {
         if (m_layers[i].visible()) {
             painter.drawImage(eventRect, *m_layers[i].image(), imageRect);
+            if (i == m_selectedLayer) {
+                painter.drawPixmap(eventRect, m_toolLayer, imageRect);
+            }
         }
     }
-    painter.drawPixmap(eventRect, m_toolLayer, imageRect);
+    paintSelectionFrame(painter, scale);
     paintCursor(painter, scale);
+}
+
+void PaintWidget::setSelectionFrame(const QRectF& frame, const QVector<QPointF>& handles)
+{
+    m_selectionFrame = frame;
+    m_selectionHandles = handles;
+    update();
+}
+
+void PaintWidget::paintSelectionFrame(QPainter& painter, qreal scale)
+{
+    static const qreal HANDLE_SIZE = 6;
+    if (m_selectionHandles.isEmpty()) {
+        return;
+    }
+    painter.setRenderHint(QPainter::Antialiasing, false);
+    painter.setBrush(Qt::NoBrush);
+    // White below the dashes, to be visible on every color
+    const QRectF frame(m_selectionFrame.topLeft() * scale, m_selectionFrame.size() * scale);
+    painter.setPen(QPen(Qt::white, 1));
+    painter.drawRect(frame);
+    painter.setPen(QPen(QColor(0x00, 0x78, 0xd7), 1, Qt::DashLine));
+    painter.drawRect(frame);
+
+    painter.setPen(QPen(QColor(0x33, 0x33, 0x33), 1));
+    painter.setBrush(Qt::white);
+    for (const QPointF& handle : m_selectionHandles) {
+        painter.drawRect(QRectF(handle * scale - QPointF(HANDLE_SIZE, HANDLE_SIZE) / 2, QSizeF(HANDLE_SIZE, HANDLE_SIZE)));
+    }
+}
+
+void PaintWidget::crop(const QRect& rect)
+{
+    const QRect part = rect.intersected(QRect(QPoint(0, 0), imageSize()));
+    if (part.isEmpty()) {
+        return;
+    }
+    for (int i = 0; i < m_layers.size(); i++) {
+        m_layers[i].setImage(m_layers[i].image()->copy(part));
+    }
+    resize(part.size());
+    setToolLayer(part.size());
+    update();
 }
 
 void PaintWidget::setCursorSize(int size)
@@ -139,6 +187,7 @@ void PaintWidget::setLayerVisible(int index, bool visible)
     if (!validLayer(index) || m_layers[index].visible() == visible) {
         return;
     }
+    emit aboutToChangeLayers();
     m_layers[index].setVisible(visible);
     update();
     emit layersChanged();
@@ -175,6 +224,7 @@ void PaintWidget::selectLayer(int index)
     if (!validLayer(index) || index == m_selectedLayer) {
         return;
     }
+    emit aboutToChangeLayers();
     m_selectedLayer = index;
     emit layersChanged();
 }
@@ -193,6 +243,7 @@ void PaintWidget::newLayer()
     if (m_layers.size() == 0) {
         return;
     }
+    emit aboutToChangeLayers();
     QImage image(imageSize(), QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
     insertLayer(m_selectedLayer + 1, Layer(image, tr("Layer %1").arg(++m_layerCounter)));
@@ -203,6 +254,7 @@ void PaintWidget::duplicateLayer(int index)
     if (!validLayer(index)) {
         return;
     }
+    emit aboutToChangeLayers();
     Layer copy = m_layers[index];
     copy.setName(tr("%1 copy").arg(copy.name()));
     insertLayer(index + 1, copy);
@@ -214,6 +266,7 @@ void PaintWidget::deleteLayer(int index)
     if (!validLayer(index) || m_layers.size() == 1) {
         return;
     }
+    emit aboutToChangeLayers();
     m_layers.remove(index);
     if (m_selectedLayer > index || m_selectedLayer == m_layers.size()) {
         m_selectedLayer--;
@@ -316,6 +369,9 @@ QImage PaintWidget::renderImage()
         if (m_layers[i].visible()) {
             auto image = m_layers[i].image();
             painter.drawImage(QPoint(0, 0), *image);
+            if (i == m_selectedLayer) {
+                painter.drawPixmap(QPoint(0, 0), m_toolLayer); // e.g. a shape that can still be moved
+            }
         }
     }
     painter.end();
@@ -332,19 +388,4 @@ void PaintWidget::setSingleLayer(const QImage& image)
     setToolLayer(image.size());
     repaint();
     emit layersChanged();
-}
-
-void PaintWidget::addLayer(const QImage & image, const QString & name)
-{
-    if (m_layers.size() == 0) {
-        return;
-    }
-    /// TODO: Add pasted layer to selection when selection is implemented
-    // Same size as the other layers, and always with alpha for the eraser
-    QImage layerImage(imageSize(), QImage::Format_ARGB32_Premultiplied);
-    layerImage.fill(Qt::transparent);
-    QPainter painter(&layerImage);
-    painter.drawImage(QPoint(0, 0), image);
-    painter.end();
-    insertLayer(m_layers.size(), Layer(layerImage, name));
 }
