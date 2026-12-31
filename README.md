@@ -1,5 +1,6 @@
 # RetroPaint
-![Screenshot with Gnash logo](https://i.imgur.com/yHtGtkE.png)
+
+![RetroPaint with the GNU head opened](RetroPaint.png)
 
 Simple graphics editor using Qt 5 library.
 
