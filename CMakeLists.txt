@@ -76,8 +76,6 @@ add_library(RetroPaint MODULE
     tools/brushtool.h
     tools/colorpickertool.cpp
     tools/colorpickertool.h
-    tools/ellipsetool.cpp
-    tools/ellipsetool.h
     tools/erasertool.cpp
     tools/erasertool.h
     tools/floodfilltool.cpp
@@ -86,8 +84,6 @@ add_library(RetroPaint MODULE
     tools/linetool.h
     tools/paintevent.h
     tools/painttool.h
-    tools/rectangletool.cpp
-    tools/rectangletool.h
     tools/selecttool.h
     tools/shapes.cpp
     tools/shapes.h

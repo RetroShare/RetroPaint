@@ -181,8 +181,6 @@
    <addaction name="actionText"/>
    <addaction name="actionLine"/>
    <addaction name="actionArrow"/>
-   <addaction name="actionRectangle"/>
-   <addaction name="actionEllipse"/>
    <addaction name="actionShapes"/>
   </widget>
   <action name="actionBrush">
@@ -354,45 +352,19 @@
    </property>
   </action>
   <action name="actionRectangle">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
-    <iconset resource="../resources.qrc">
-     <normaloff>:/icons/rectangle.png</normaloff>:/icons/rectangle.png</iconset>
-   </property>
    <property name="text">
     <string>Rectangle</string>
-   </property>
-   <property name="toolTip">
-    <string>Rectangle (Shift: square) (R)</string>
    </property>
    <property name="shortcut">
     <string>R</string>
    </property>
-   <property name="paintTool" stdset="0">
-    <string notr="true">rectangle</string>
-   </property>
   </action>
   <action name="actionEllipse">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="icon">
-    <iconset resource="../resources.qrc">
-     <normaloff>:/icons/ellipse.png</normaloff>:/icons/ellipse.png</iconset>
-   </property>
    <property name="text">
     <string>Ellipse</string>
    </property>
-   <property name="toolTip">
-    <string>Ellipse (Shift: circle) (O)</string>
-   </property>
    <property name="shortcut">
     <string>O</string>
-   </property>
-   <property name="paintTool" stdset="0">
-    <string notr="true">ellipse</string>
    </property>
   </action>
   <action name="actionShapes">
@@ -403,13 +375,15 @@
     <string>Shapes</string>
    </property>
    <property name="toolTip">
-    <string>More shapes (Shift: same width and height)</string>
+    <string>Shapes (Shift: same width and height)</string>
    </property>
    <property name="paintTool" stdset="0">
     <string notr="true">shape</string>
    </property>
   </action>
   <addaction name="actionDelete"/>
+  <addaction name="actionRectangle"/>
+  <addaction name="actionEllipse"/>
   <addaction name="actionSelect_all"/>
   <addaction name="actionDeselect"/>
   <action name="actionSelect">

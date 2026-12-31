@@ -39,6 +39,14 @@ void ShapeTool::setShape(int shape)
     m_shape = shape;
 }
 
+void ShapeTool::onMouseMove(PaintEvent* event)
+{
+    if (event->currentPoint.x() == m_originPoint.x() || event->currentPoint.y() == m_originPoint.y()) {
+        return; // no area yet
+    }
+    paint(event, true);
+}
+
 void ShapeTool::paint(PaintEvent* event, bool temporary)
 {
     clearToolLayer(event->toolLayer);

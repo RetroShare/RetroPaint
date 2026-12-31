@@ -22,15 +22,19 @@
 #ifndef SHAPETOOL_H
 #define SHAPETOOL_H
 
-#include "rectangletool.h"
+#include "linetool.h"
 
 // Draws one of the ready-made shapes, see shapes.h
-class ShapeTool : public RectangleTool {
+class ShapeTool : public LineTool {
 public:
     const QString toolName() override;
     const QString iconName() override;
 
     void setShape(int shape);
+
+    void onMouseMove(PaintEvent* event) override;
+    bool isLine() const override { return false; }
+    QPoint shapeEnd(const PaintEvent* event) const override { return squareEndPoint(event); }
 
 protected:
     void paint(PaintEvent* event, bool temporary) override;

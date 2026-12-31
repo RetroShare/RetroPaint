@@ -23,6 +23,9 @@
 #define SHAPEMENU_H
 
 #include <QMenu>
+#include <QVector>
+
+class QToolButton;
 
 // Menu with a button for every shape, sorted by group
 class ShapeMenu : public QMenu {
@@ -30,8 +33,14 @@ class ShapeMenu : public QMenu {
 public:
     explicit ShapeMenu(QWidget* parent = nullptr);
 
+    // Shows the shortcut key of a shape in its tooltip
+    void setShortcut(int shape, const QString& key);
+
 signals:
     void shapeSelected(int shape);
+
+private:
+    QVector<QToolButton*> m_buttons; // by shape
 };
 
 #endif // SHAPEMENU_H

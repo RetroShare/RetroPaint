@@ -61,11 +61,9 @@ SOURCES += \
     tools/arrowtool.cpp \
     tools/brushtool.cpp \
     tools/colorpickertool.cpp \
-    tools/ellipsetool.cpp \
     tools/erasertool.cpp \
     tools/floodfilltool.cpp \
     tools/linetool.cpp \
-    tools/rectangletool.cpp \
     tools/shapes.cpp \
     tools/shapetool.cpp \
     tools/spraytool.cpp \
@@ -91,13 +89,11 @@ HEADERS += \
     tools/arrowtool.h \
     tools/brushtool.h \
     tools/colorpickertool.h \
-    tools/ellipsetool.h \
     tools/erasertool.h \
     tools/floodfilltool.h \
     tools/linetool.h \
     tools/paintevent.h \
     tools/painttool.h \
-    tools/rectangletool.h \
     tools/selecttool.h \
     tools/shapes.h \
     tools/shapetool.h \

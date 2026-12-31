@@ -70,6 +70,20 @@ QPainterPath points(const QSizeF& size, const QPolygonF& polygon)
 
 // ---- Basic ----
 
+QPainterPath rectangle(const QSizeF& size)
+{
+    QPainterPath path;
+    path.addRect(QRectF(QPointF(0, 0), size));
+    return path;
+}
+
+QPainterPath ellipse(const QSizeF& size)
+{
+    QPainterPath path;
+    path.addEllipse(QRectF(QPointF(0, 0), size));
+    return path;
+}
+
 QPainterPath roundedRectangle(const QSizeF& size)
 {
     const qreal radius = qMin(size.width(), size.height()) * 0.2;
@@ -222,6 +236,9 @@ struct Shape {
 };
 
 const Shape SHAPES[] = {
+    // The first ones in the order of the enum in shapes.h
+    { Shapes::BASIC, QT_TRANSLATE_NOOP("Shapes", "Rectangle"), rectangle },
+    { Shapes::BASIC, QT_TRANSLATE_NOOP("Shapes", "Ellipse"), ellipse },
     { Shapes::BASIC, QT_TRANSLATE_NOOP("Shapes", "Rounded rectangle"), roundedRectangle },
     { Shapes::BASIC, QT_TRANSLATE_NOOP("Shapes", "Diamond"), diamond },
     { Shapes::BASIC, QT_TRANSLATE_NOOP("Shapes", "Trapezoid"), trapezoid },

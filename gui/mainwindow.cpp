@@ -234,11 +234,18 @@ void MainWindow::setShapeMenu()
     if (auto button = qobject_cast<QToolButton*>(ui->toolBar->widgetForAction(ui->actionShapes))) {
         button->setPopupMode(QToolButton::InstantPopup);
     }
-    connect(menu, &ShapeMenu::shapeSelected, this, [this](int shape) {
+    const auto selectShape = [this](int shape) {
         m_paintArea->setShape(shape);
         ui->actionShapes->setIcon(Shapes::icon(shape));
         ui->actionShapes->trigger();
-    });
+    };
+    connect(menu, &ShapeMenu::shapeSelected, this, selectShape);
+
+    // Not on the tool bar, only for the shortcut keys
+    connect(ui->actionRectangle, &QAction::triggered, this, [selectShape]() { selectShape(Shapes::RECTANGLE); });
+    connect(ui->actionEllipse, &QAction::triggered, this, [selectShape]() { selectShape(Shapes::ELLIPSE); });
+    menu->setShortcut(Shapes::RECTANGLE, ui->actionRectangle->shortcut().toString(QKeySequence::NativeText));
+    menu->setShortcut(Shapes::ELLIPSE, ui->actionEllipse->shortcut().toString(QKeySequence::NativeText));
 }
 
 void MainWindow::setSelectionActions()

@@ -37,6 +37,7 @@ ShapeMenu::ShapeMenu(QWidget* parent) : QMenu(parent)
     layout->setSpacing(2);
     layout->setColumnStretch(COLUMNS, 1);
 
+    m_buttons.resize(Shapes::count());
     int row = 0;
     for (int group = 0; group < Shapes::GROUP_COUNT; group++) {
         layout->addWidget(new QLabel(Shapes::groupName(group), panel), row++, 0, 1, COLUMNS + 1);
@@ -54,6 +55,7 @@ ShapeMenu::ShapeMenu(QWidget* parent) : QMenu(parent)
             button->setIconSize(QSize(22, 22));
             button->setIcon(Shapes::icon(shape));
             button->setToolTip(Shapes::name(shape));
+            m_buttons[shape] = button;
             connect(button, &QToolButton::clicked, this, [this, shape]() {
                 close();
                 emit shapeSelected(shape);
@@ -66,4 +68,9 @@ ShapeMenu::ShapeMenu(QWidget* parent) : QMenu(parent)
     auto action = new QWidgetAction(this);
     action->setDefaultWidget(panel);
     addAction(action);
+}
+
+void ShapeMenu::setShortcut(int shape, const QString& key)
+{
+    m_buttons[shape]->setToolTip(QStringLiteral("%1 (%2)").arg(Shapes::name(shape), key));
 }

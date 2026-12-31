@@ -9,9 +9,9 @@ modified by the RetroShare Team as a RetroShare plugin.
 
 Features:
 
-- Tools: brush, spray, eraser, flood fill, color picker, text, line, arrow,
-  rectangle and ellipse (hold Shift for straight lines, squares and circles)
-- Shapes: polygons, stars, arrows, speech bubbles and symbols
+- Tools: brush, spray, eraser, flood fill, color picker, text, line and arrow
+- Shapes: rectangle, ellipse, polygons, stars, arrows, speech bubbles and
+  symbols (hold Shift for straight lines, squares and circles)
 - Select tool: move, resize, copy, cut, delete or crop an area
 - Shapes, lines, text and pasted images can be moved and resized until you click
   somewhere else

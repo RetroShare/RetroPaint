@@ -27,10 +27,8 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 #include "paintwidget.h"
 #include "brushtool.h"
 #include "linetool.h"
-#include "rectangletool.h"
 #include "floodfilltool.h"
 #include "erasertool.h"
-#include "ellipsetool.h"
 #include "arrowtool.h"
 #include "spraytool.h"
 #include "colorpickertool.h"
@@ -191,8 +189,6 @@ private:
         new BrushTool(),
         new EraserTool(),
         new LineTool(),
-        new EllipseTool(),
-        new RectangleTool(),
         new FloodFillTool(),
         new ArrowTool(),
         m_shapeTool,

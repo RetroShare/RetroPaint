@@ -31,6 +31,9 @@ namespace Shapes {
 
 enum Group { BASIC, POLYGONS, ARROWS, CALLOUTS, SYMBOLS, GROUP_COUNT };
 
+// The shapes with an own shortcut key, all others are only in the menu
+enum { RECTANGLE, ELLIPSE };
+
 int count();
 Group group(int shape);
 QString groupName(int group);
